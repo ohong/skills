@@ -10,6 +10,9 @@ Keep canonical files in the owning repository. Global and project consumers use 
 Use `scripts/link-skills.py --target <project> --only <names>` to add a project consumer.
 Update `catalog.json` when adding, removing, or renaming a skill.
 
+After editing a downloadable skill, run `uv run python scripts/skill-bundles.py --write`.
+Run the same command without `--write` to verify archive paths and contents before release.
+
 ## October 12, 2026 migration
 
 Renamed `ohong/agent-skills` to `ohong/skills` and the local checkout to `~/dev/skills`.
