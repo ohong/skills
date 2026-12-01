@@ -13,6 +13,7 @@ Save the requested content as one Markdown file with its title and source link. 
 2. Read the relevant source guidance:
    - `youtube.com` or `youtu.be`: read [references/youtube.md](references/youtube.md).
    - `x.com` or `twitter.com`: read [references/x.md](references/x.md).
+   - Podcast episode or YouTube transcription request: read [the transcript guide](references/youtube.md).
    - Any other web or archive URL: read [references/web-articles.md](references/web-articles.md).
 3. Use the user's requested destination. Otherwise use `~/Documents/Saved Articles/` with the source subfolder `Web`, `X`, or `YouTube`. Name the final Markdown file from the extracted title, using a filesystem-safe version of the title, never a generic name such as `article.md`.
 4. Open or inspect the generated Markdown before responding. Reject CAPTCHA pages, paywall prompts without article text, navigation chrome, empty transcripts, broken media, and suspiciously short output.

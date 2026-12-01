@@ -10,7 +10,7 @@ For paywalled or inaccessible articles, use the bundled archive helper:
 python3 scripts/archive_article.py "https://example.com/article"
 ```
 
-The helper tries archive.ph/archive.today, then a text reader. It writes only the Markdown by default. Warnings go to stderr. Inspect the result and retry with accessible browser HTML when extraction fails or includes a challenge, paywall, or page chrome.
+With an original URL the helper tries the publisher first, then archive snapshots, then a text reader. A supplied archive URL starts at that snapshot. It writes only the Markdown by default. Warnings go to stderr. Inspect the result and retry with accessible browser HTML when extraction fails or includes a challenge, paywall, or page chrome.
 
 Options:
 

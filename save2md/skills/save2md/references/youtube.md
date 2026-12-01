@@ -8,7 +8,7 @@ Read the current [service guide](https://www.usetranscribe.io/AGENTS.md) before 
 
 1. Identify the YouTube URL.
    - If the user gives a YouTube URL, use it directly.
-   - If the user gives a podcast episode link, search the web or YouTube for the same episode title, show name, guest, and date.
+   - For a podcast episode, first look for a transcript from the publisher or Particle. If found, archive that transcript with the web article guide and cite the episode. If the user specified YouTube or no transcript is available, match the episode title, show, guest, and date to a YouTube upload.
    - Prefer official podcast, host, publisher, or guest-channel uploads. If several plausible YouTube uploads exist, choose the closest title/date match and mention the assumption.
    - If no YouTube version exists, report that `usetranscribe.io` only supports YouTube and do not fabricate a transcript.
 

@@ -46,12 +46,30 @@ class FetchError(Exception):
     pass
 
 
+def markdown_destination(base_url: str, href: str) -> str:
+    if not href.strip():
+        return ""
+    try:
+        url = urllib.parse.urljoin(base_url, href.strip())
+        parsed = urllib.parse.urlsplit(url)
+    except ValueError:
+        return ""
+    if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+        return ""
+    return urllib.parse.quote(url, safe=":/?#[]@!$&'*+,;=%~")
+
+
+def markdown_label(text: str) -> str:
+    return re.sub(r"([\\\[\]])", r"\\\1", text)
+
+
 class MainContentParser(HTMLParser):
     """Small dependency-free HTML to Markdown-ish block extractor."""
 
     block_tags = {
         "article",
         "blockquote",
+        "figure",
         "figcaption",
         "h1",
         "h2",
@@ -62,24 +80,34 @@ class MainContentParser(HTMLParser):
         "li",
         "p",
     }
-    skip_tags = {"script", "style", "noscript", "svg", "canvas", "iframe", "form", "button"}
+    skip_tags = {"script", "style", "noscript", "template", "svg", "canvas", "iframe", "form", "button"}
+    void_tags = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
-    def __init__(self) -> None:
+    def __init__(self, source_url: str) -> None:
         super().__init__(convert_charrefs=True)
+        self.source_url = source_url
         self.blocks: list[tuple[str, str]] = []
+        self.article_headings: list[str] = []
         self.title = ""
         self.metadata: dict[str, str] = {}
         self._current_tag: str | None = None
         self._current: list[str] = []
         self._skip_stack: list[str] = []
+        self._article_depth = 0
+        self._link: tuple[int, str] | None = None
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attrs_dict = {name.lower(): value or "" for name, value in attrs}
         if self._skip_stack:
-            if tag not in {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}:
+            if tag not in self.void_tags:
                 self._skip_stack.append(tag)
             return
-        if tag in self.skip_tags or tag in {"header", "nav", "footer", "aside"}:
+        if tag not in self.void_tags and (
+            tag in self.skip_tags
+            or tag in {"nav", "footer", "aside"}
+            or (tag == "header" and not self._article_depth)
+            or self._is_chrome(attrs_dict)
+        ):
             self._skip_stack.append(tag)
             return
         if tag == "meta":
@@ -91,12 +119,20 @@ class MainContentParser(HTMLParser):
         if tag == "br" and self._current_tag:
             self._current.append("\n")
             return
+        if tag == "a" and self._current_tag:
+            self._finish_link()
+            href = markdown_destination(self.source_url, attrs_dict.get("href", ""))
+            if href:
+                self._link = (len(self._current), href)
+            return
         if tag == "img" and self._current_tag:
             alt = clean_inline(attrs_dict.get("alt", ""))
-            src = attrs_dict.get("src") or attrs_dict.get("data-src") or ""
-            if alt and src and not looks_like_tracking_image(src):
-                self._current.append(f" ![{alt}]({src}) ")
+            src = markdown_destination(self.source_url, attrs_dict.get("data-src") or attrs_dict.get("src", ""))
+            if alt and src and "1" not in (attrs_dict.get("width"), attrs_dict.get("height")):
+                self._current.append(f" ![{markdown_label(alt)}]({src}) ")
             return
+        if tag == "article":
+            self._article_depth += 1
         if tag in self.block_tags:
             self._start_block(tag)
 
@@ -108,8 +144,12 @@ class MainContentParser(HTMLParser):
                     if skipped == tag:
                         break
             return
+        if tag == "a":
+            self._finish_link()
         if tag == self._current_tag:
             self._finish_block()
+        if tag == "article" and self._article_depth:
+            self._article_depth -= 1
 
     def handle_data(self, data: str) -> None:
         if self._skip_stack or not self._current_tag:
@@ -125,33 +165,22 @@ class MainContentParser(HTMLParser):
             self.metadata["title"] = html.unescape(value)
         elif key in {"article:published_time", "date", "datepublished", "publishdate"}:
             self.metadata["published"] = html.unescape(value)
-        elif key in {"author", "article:author"}:
+        elif key in {"author", "parsely-author"} or (
+            key == "article:author" and not value.startswith(("http://", "https://"))
+        ):
             self.metadata["author"] = html.unescape(value)
 
     def _is_chrome(self, attrs: dict[str, str]) -> bool:
-        blob = " ".join(
-            attrs.get(name, "") for name in ("id", "class", "role", "aria-label", "data-testid")
-        ).lower()
-        return any(
-            token in blob
-            for token in (
-                "advert",
-                "banner",
-                "breadcrumb",
-                "cookie",
-                "footer",
-                "header",
-                "modal",
-                "nav",
-                "newsletter",
-                "paywall",
-                "privacy",
-                "promo",
-                "related",
-                "share",
-                "sidebar",
-                "subscribe",
-            )
+        if "hidden" in attrs or attrs.get("aria-hidden") == "true":
+            return True
+        classes = attrs.get("class", "").lower().split()
+        return bool({"hidden", "visually-hidden"}.intersection(classes)) or any(
+            name.startswith((
+                "newsletter-widget", "featured-video", "comments__", "ad__",
+                "article-comment", "article-taboola", "article-content__share-group",
+                "article-content__widget-group--sidebar",
+            ))
+            for name in classes
         )
 
     def _start_block(self, tag: str) -> None:
@@ -162,7 +191,8 @@ class MainContentParser(HTMLParser):
 
     def _finish_block(self) -> None:
         tag = self._current_tag
-        text = clean_inline(" ".join(self._current))
+        self._finish_link()
+        text = clean_inline("".join(self._current))
         self._current_tag = None
         self._current = []
         if not tag or not text:
@@ -170,7 +200,21 @@ class MainContentParser(HTMLParser):
         if tag == "title":
             self.title = text
             return
+        if tag == "h1" and self._article_depth:
+            self.article_headings.append(text)
         self.blocks.append((tag, text))
+
+    def _finish_link(self) -> None:
+        if self._link is None:
+            return
+        start, href = self._link
+        self._link = None
+        raw = "".join(self._current[start:])
+        label = raw.strip()
+        if label and not label.startswith("!["):
+            leading = raw[:len(raw) - len(raw.lstrip())]
+            trailing = raw[len(raw.rstrip()):]
+            self._current[start:] = [f"{leading}[{markdown_label(label)}]({href}){trailing}"]
 
 
 def slugify(value: str, fallback: str = "article") -> str:
@@ -283,7 +327,6 @@ def is_bad_article_text(markdown: str) -> bool:
 
 
 def clean_inline(text: str) -> str:
-    text = html.unescape(text)
     text = re.sub(r"[ \t\r\f\v]+", " ", text)
     text = re.sub(r"\s*\n\s*", "\n", text)
     return text.strip()
@@ -408,9 +451,12 @@ def clean_markdown(markdown: str, title: str, warnings: list[str]) -> str:
 
 
 def html_to_markdown(text: str, source_url: str, warnings: list[str]) -> tuple[str, dict[str, str]]:
-    parser = MainContentParser()
+    parser = MainContentParser(source_url)
     parser.feed(text)
+    parser.close()
     title = parser.metadata.get("title") or parser.title or title_from_url(source_url)
+    if len(parser.article_headings) == 1:
+        title = parser.article_headings[0]
     title_norm = normalize_for_match(title)
     blocks = parser.blocks
     start = 0
@@ -467,10 +513,19 @@ def html_to_markdown(text: str, source_url: str, warnings: list[str]) -> tuple[s
     markdown = clean_markdown(markdown, title, warnings)
     metadata = dict(parser.metadata)
     metadata["title"] = title
+    if not metadata.get("published"):
+        for script in re.finditer(r"""<script\b[^>]*\btype=["']?application/ld\+json["']?[^>]*>(.*?)</script>""", text, re.I | re.S):
+            try:
+                data = json.loads(script[1])
+            except json.JSONDecodeError:
+                continue
+            if isinstance(data, dict) and data.get("headline") == title and isinstance(data.get("datePublished"), str):
+                metadata["published"] = data["datePublished"]
+                break
     return markdown, metadata
 
 
-def parse_reader_output(text: str, warnings: list[str]) -> tuple[str, dict[str, str]]:
+def parse_reader_output(text: str, source_url: str, warnings: list[str]) -> tuple[str, dict[str, str]]:
     metadata: dict[str, str] = {}
     body = text
     if "Markdown Content:" in text:
@@ -490,6 +545,14 @@ def parse_reader_output(text: str, warnings: list[str]) -> tuple[str, dict[str, 
             elif key == "warning":
                 warnings.append(value)
     title = metadata.get("title", "")
+
+    def convert_anchor(match: re.Match[str]) -> str:
+        parser = MainContentParser(metadata.get("source") or source_url)
+        parser.feed(f"<p>{match[0]}</p>")
+        parser.close()
+        return parser.blocks[0][1] if parser.blocks else ""
+
+    body = re.sub(r"""<a\b(?:[^>"']|"[^"]*"|'[^']*')*>.*?</a\s*>""", convert_anchor, body, flags=re.I | re.S)
     markdown = clean_markdown(body, title, warnings)
     return markdown, metadata
 
@@ -522,15 +585,18 @@ def render_article(
         body = "\n".join(body_lines[1:]).strip()
 
     lines = [f"# {title}", ""]
-    facts = [
-        ("Source", source_url),
-        ("Archive", archive_url),
-        ("Author", metadata.get("author", "")),
-        ("Published", metadata.get("published", "")),
+    published = metadata.get("published", "")
+    if re.match(r"\d{4}-\d{2}-\d{2}T", published):
+        published = published[:10]
+    byline = [metadata.get("author", ""), published]
+    if any(byline):
+        lines.extend([" · ".join(value for value in byline if value), ""])
+    links = [
+        f"[{label}]({markdown_destination(source_url, url)})"
+        for label, url in (("Source", source_url), ("Archive", archive_url))
+        if url
     ]
-    for label, value in facts:
-        if value:
-            lines.append(f"- **{label}:** {value}")
+    lines.append(" · ".join(links))
     lines.append("")
     if body:
         lines.extend([body, ""])
@@ -582,11 +648,31 @@ def main() -> int:
             if args.debug:
                 (out_dir / "source.html").write_text(html_path.read_text(encoding="utf-8", errors="replace"), encoding="utf-8")
         else:
-            for candidate in ([archive_url] if archive_url else archive_candidates(input_url)):
+            if source_url and not provided_archive_url:
+                try:
+                    fetched = fetch_url(source_url, timeout=args.timeout)
+                except (FetchError, TimeoutError) as exc:
+                    warnings.append(f"Original page fetch failed: {exc}")
+                else:
+                    if fetched.status < 400 and not is_archive_challenge(fetched.text):
+                        direct_warnings: list[str] = []
+                        candidate_markdown, candidate_meta = html_to_markdown(fetched.text, fetched.final_url, direct_warnings)
+                        if not direct_warnings and not is_bad_article_text(candidate_markdown):
+                            markdown, metadata = candidate_markdown, candidate_meta
+                            extraction_path = "original page"
+                            if args.debug:
+                                (out_dir / "source.html").write_text(fetched.text, encoding="utf-8")
+
+            candidates = [archive_url] if archive_url else archive_candidates(input_url)
+            for candidate in candidates if not markdown else []:
                 if not candidate:
                     continue
                 archive_attempts.append(candidate)
-                fetched = fetch_url(candidate, timeout=args.timeout)
+                try:
+                    fetched = fetch_url(candidate, timeout=args.timeout)
+                except (FetchError, TimeoutError) as exc:
+                    warnings.append(f"Archive fetch failed: {candidate} ({exc})")
+                    continue
                 candidate_archive_url = fetched.final_url if is_archive_url(fetched.final_url) else candidate
                 if args.debug:
                     (out_dir / "source.html").write_text(fetched.text, encoding="utf-8")
@@ -610,8 +696,8 @@ def main() -> int:
                 fetched = fetch_url(reader_url(fallback_target), timeout=args.timeout)
                 if args.debug:
                     (out_dir / "reader.md").write_text(fetched.text, encoding="utf-8")
-                reader_markdown, reader_meta = parse_reader_output(fetched.text, warnings)
-                if reader_markdown and not is_archive_challenge(reader_markdown):
+                reader_markdown, reader_meta = parse_reader_output(fetched.text, fallback_target, warnings)
+                if fetched.status < 400 and reader_markdown and not is_archive_challenge(reader_markdown):
                     markdown = reader_markdown
                     metadata = reader_meta
                     extraction_path = "reader fallback for original URL"
