@@ -20,7 +20,7 @@ If a `search-x` or `save2md` skill is available, use them for X posts and articl
 
 ## 3. Read properly
 
-Fetch and read the top ~10–20 primary sources in full (not search snippets). Collect working notes on the topics the persona template needs:
+Read the strongest primary sources in full. Stop when the major judgments have evidence, disagreements are accounted for, and remaining gaps are identified. Collect working notes on the topics the persona template needs:
 
 - **Worldview**: foundational beliefs, recurring frames, what they think most people get wrong.
 - **Problem selection**: what they consider interesting/important, what they'd never work on, how they pick.
@@ -33,7 +33,7 @@ Fetch and read the top ~10–20 primary sources in full (not search snippets). C
 
 ## 4. Topic weighting
 
-If the request was `<name> on <topic>`, spend the majority of reading in that domain and let `taste-profile.md` lead with it — but still capture the general worldview, since taste in a domain flows from taste overall.
+If the request was `<name> on <topic>`, spend the majority of reading in that domain and let `taste-profile.md` lead with it — expanding into other domains only to explain a judgment relevant to the request.
 
 ## 5. Thin-data gate
 

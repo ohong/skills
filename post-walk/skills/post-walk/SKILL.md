@@ -15,6 +15,8 @@ Memo to final report with no pauses in between. Do not launch follow-on work unl
 
 ## Transcribe
 
+Choose the walk folder below before transcription. Reuse the existing folder for this recording on retries. Pass its `transcript.raw.txt` path explicitly and keep the adjacent receipt. The helper verifies a receipt against the audio, transcription settings, and saved text before skipping a paid call.
+
 Run `${CLAUDE_PLUGIN_ROOT}/skills/post-walk/scripts/transcribe.sh <audio-file> [output.txt]` (path relative to this skill directory outside Claude Code). It speeds the audio up with ffmpeg before uploading to fal.ai Wizper — Wizper bills per audio second, and ASR handles sped-up speech fine. Factor: `--speed N` flag > `POST_WALK_SPEED` env var > 2.5 default; `--speed 1` uploads unmodified. Requires `FAL_KEY` (env, `./.env`, `./.env.local`, or `~/.zshenv`/`~/.zprofile`/`~/.zshrc`) and ffmpeg. Prints only the transcript path on success; errors go to stderr. Don't paste raw API responses into the report unless explaining a failure.
 
 ## Archive
@@ -32,7 +34,7 @@ Read the whole transcript before partitioning. Every piece of content lands in e
 
 - **Context docs**: per substantial idea, broad and deep agent context — problem, background, goals, constraints, useful facts, approaches, open questions. Don't compress away nuance. Open each with: `> AI-written doc derived from voice memo <date>, intended as context for agents.`
 - **Eng tasks** (`tasks.md`): title, spec, acceptance criteria, context-doc links, and a readiness label — `ready` (agent can start unaided) or `needs-input` (ambiguous).
-- **Todos**: personal/non-code items → Things via `mcp__things__add_todo`; if unavailable or an add fails, list those items in `todos.md`.
+- **Todos**: record each personal action in the walk’s `todos.md` before adding it to Things. Give it a stable marker derived from the recording hash and its original todo number. Include that marker in the Things notes and record the returned item ID immediately. On resume, reuse the ledger and skip confirmed IDs. For an uncertain add, look up the marker in Things, including completed items. Retry only after confirming absence; otherwise leave the item pending locally. If Things is unavailable, deliver the pending items in the ledger.
 - **Drafts** (`drafts.md`): emails, tweets, messages, essays as clean sendable drafts, separated by destination/audience.
 - **Misc**: real but unclassifiable → `transcript.md` under `Misc`.
 

@@ -52,7 +52,7 @@ Then allocate time. Narration sets the floor on length: a 60-second film holds a
 
 ## Voice of the narration
 
-Narrate like a university professor giving a lecture they care about: someone who knows the material well, explains the mechanism behind each claim, links ideas with "so", "because", and "which means", and trusts the listener to follow a full sentence. The register is warm and exact, never salesy.
+Choose a voice the intended viewer would trust. For a teaching brief, explain the mechanism and connect the steps in full sentences. Match cadence and tone to the reference and the time available.
 
 Avoid the patterns that make machine-written narration sound machine-written:
 

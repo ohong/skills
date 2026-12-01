@@ -9,7 +9,7 @@ Find the actual post behind a noisy memory. Optimize for semantic triangulation 
 
 ## Workflow
 
-1. Build a compact semantic fingerprint:
+1. When the user remembers saving the post, start with their local Field Theory bookmark corpus. For a public post, start with the strongest live search surface below. Build a compact semantic fingerprint:
    - remembered thesis or emotional point;
    - concrete anchors such as examples, names, links, dates, or screenshots;
    - likely synonyms and category substitutions;

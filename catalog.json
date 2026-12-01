@@ -28,7 +28,7 @@
     {
       "name": "motion-video",
       "path": "motion-video",
-      "description": "Direct and produce finished videos end to end - product films from a deployed URL or codebase, narrated explainers, and generated or motion-graphics pieces - with a written script, emotive TTS narration, generated keyframes and shots, real Creative Commons footage, music, word-timed captions, and a critic pass. Use for /motion-video, teasers, launch films, demos, explainers, and walkthroughs. Not for a quick edit of one existing clip (use ffmpeg directly) or for still images.",
+      "description": "Direct and render art-directed films with moving shots, launch teasers, or animated explainers. Use for shot planning, motion, sound, and perceptual review.",
       "installation": "symlink"
     },
     {
@@ -40,7 +40,7 @@
     {
       "name": "no-ai-slop",
       "path": "no-ai-slop",
-      "description": "Edit drafts into sharper, more human writing while preserving the writer's personal voice, or detect AI-slop patterns without rewriting. Use when the user wants a draft clearer, more direct, more opinionated, or less AI-sounding, or asks whether writing reads as AI.",
+      "description": "Flag canned or AI-sounding language in a draft, or remove it while preserving the author\u2019s distinctive voice. Use for detection-only reviews and voice-preserving rewrites.",
       "installation": "symlink"
     },
     {
@@ -70,7 +70,7 @@
     {
       "name": "sense-of-style",
       "path": "sense-of-style",
-      "description": "Revise rough prose or turn notes into a finished draft using Steven Pinker’s The Sense of Style. Use for edits to clarity, coherence, and voice, or when the user asks for a Pinker-informed revision.",
+      "description": "Shape notes or rough prose into a coherent essay, story, or reader-centered explanation. Use for narrative structure, transitions, reveals, or a Pinker-informed edit.",
       "installation": "symlink"
     },
     {
@@ -94,7 +94,7 @@
     {
       "name": "writing-clearly-and-concisely",
       "path": "writing-clearly-and-concisely",
-      "description": "Draft, revise, or review any piece of writing when the goal is clear, concise technical prose. Use for word choice, sentence structure, and flow across sentences.",
+      "description": "Use for technical edits, including a single sentence in an operator procedure. Clarify actors, conditions, sequence, and terminology while preserving the mechanism.",
       "installation": "symlink"
     },
     {
@@ -106,7 +106,7 @@
     {
       "name": "writing-with-smart-brevity",
       "path": "writing-with-smart-brevity",
-      "description": "Rewrites long-winded, padded or AI-sounding text into Smart Brevity style (Axios / VandeHei, Allen & Schwartz) - main point first, why it matters, ranked support, clear next step - without losing facts, caveats or warmth. Use when the user asks to tighten, shorten, edit, punch up or \"make concise\" an email, memo, update, announcement, Slack post, summary or doc, mentions Smart Brevity or Axios style, or complains that writing is too long, rambling, buried, or sounds like AI slop.",
+      "description": "Use for one-screen leadership updates and decision briefs. Lead with the decision, explain the stakes, rank the evidence, and close with the ask. Also use for explicit Axios-style edits.",
       "installation": "symlink"
     }
   ]

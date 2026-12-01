@@ -8,8 +8,8 @@ I keep these skills for work I do more than once, from finding a half-remembered
 |---|---|
 | [draft-zero](draft-zero/) | Talk through an essay idea and come away with an outline in your own words. |
 | [sense-of-style](sense-of-style/) | Shape rough notes into a piece a reader can follow, using Steven Pinker’s *The Sense of Style*. |
-| [writing-clearly-and-concisely](writing-clearly-and-concisely/) | Make technical prose easier to follow, sentence by sentence. |
-| [writing-with-smart-brevity](writing-with-smart-brevity/) | Lead with the news, explain why it matters, and keep the caveats that change the story. |
+| [writing-clearly-and-concisely](writing-clearly-and-concisely/) | Clarify the actors, conditions, and sequence in technical instructions. |
+| [writing-with-smart-brevity](writing-with-smart-brevity/) | Write a one-screen leadership update or decision brief. Lead with the ask and keep the caveats that change the decision. |
 | [no-ai-slop](no-ai-slop/) | Spot stock phrases in a draft or edit them out while keeping the writer’s voice. |
 | [writing-for-agents](writing-for-agents/) | Write instructions an agent can follow and check. I adapted and extended [Matt Pocock’s skill](https://github.com/mattpocock/skills/tree/abeeaf95660ba9e8b7c753eb38f441ca707a8823/skills/productivity/writing-for-agents) for my own use. |
 
@@ -24,7 +24,7 @@ I keep these skills for work I do more than once, from finding a half-remembered
 | [transcribe-youtube](transcribe-youtube/) | Save a timestamped transcript of a YouTube video. |
 | [video-analysis](video-analysis/) | Ask questions about a local video or get a timestamped summary and critique. |
 | [demo-video](demo-video/) | Make a narrated product demo from browser screenshots. |
-| [motion-video](motion-video/) | Take a film from script and shot plan through narration, captions, and final edit. |
+| [motion-video](motion-video/) | Direct a launch film or animated explainer, from shot planning through sound and perceptual review. |
 
 ## Everyday work
 

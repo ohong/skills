@@ -50,7 +50,7 @@ Don't march through these as a checklist — the tree grows organically, and one
 
 ### 3. Know when to stop
 
-The frontier is empty, or close enough, when you could state the thesis in his words, you have 3+ concrete examples or stories, you know the opening move, and Oscar sounds excited rather than interrogated. Ask: "I think we've got it. Ready for the outline, or is something still itching?" Don't drag the interview past the point of life.
+Write the outline once you can state the thesis in Oscar’s words, choose an opening, and support the piece at its intended length. One decisive scene can carry a layup. Ask another question only if its answer would change the argument or structure.
 
 ### 4. Produce draft zero
 
@@ -67,8 +67,7 @@ Write a markdown file named after the essay's working title (kebab-case, e.g. `t
 Under each, the specific examples/stories that belong there.]
 
 ## Keepers
-[Verbatim sentences and phrases Oscar said during the interview,
-lightly cleaned. These are paste-ready draft material — the more, the better.]
+[Exact sentences and phrases Oscar said during the interview. Put proposed edits in the outline. These are paste-ready draft material — the more, the better.]
 
 ## Open questions
 [Anything unresolved — facts to check, examples to hunt down,

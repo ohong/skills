@@ -74,6 +74,24 @@ print(",".join(f"atempo={p:g}" for p in parts))
 PY
 )" || { echo "$ATEMPO_CHAIN" >&2; exit 64; }
 
+mkdir -p "$(dirname "$OUTPUT_FILE")"
+lock_dir="${OUTPUT_FILE}.lock"
+if ! mkdir "$lock_dir" 2>/dev/null; then
+  echo "Cannot lock transcript output: $lock_dir. Check for another run before clearing a stale lock." >&2
+  exit 1
+fi
+trap 'rm -f "$lock_dir/transcript" "$lock_dir/receipt"; rmdir "$lock_dir"; cleanup' EXIT
+receipt="${OUTPUT_FILE}.sha256"
+audio_hash="$(shasum -a 256 < "$AUDIO_FILE" | cut -d' ' -f1)"
+cache_key="wizper-transcribe-v1 $ATEMPO_CHAIN $audio_hash"
+if [[ -s "$OUTPUT_FILE" && -f "$receipt" ]]; then
+  output_hash="$(shasum -a 256 < "$OUTPUT_FILE" | cut -d' ' -f1)"
+  if [[ "$(cat "$receipt")" == "$cache_key $output_hash" ]]; then
+    printf '%s\n' "$OUTPUT_FILE"
+    exit 0
+  fi
+fi
+
 if [[ "$ATEMPO_CHAIN" == "PASSTHROUGH" ]]; then
   UPLOAD_FILE="$AUDIO_FILE"
   content_type="audio/mp4"
@@ -209,8 +227,7 @@ curl --silent --show-error --fail-with-body \
   -H "Authorization: Key ${FAL_KEY}" \
   "$response_url" -o "$result" || fail "Wizper result fetch failed." "$result"
 
-mkdir -p "$(dirname "$OUTPUT_FILE")"
-python3 - "$result" "$OUTPUT_FILE" <<'PY'
+python3 - "$result" "$lock_dir/transcript" <<'PY'
 import json, sys
 result_path, output_path = sys.argv[1:3]
 with open(result_path, encoding="utf-8") as f:
@@ -222,4 +239,8 @@ with open(output_path, "w", encoding="utf-8") as f:
     f.write(text.strip() + "\n")
 PY
 
+output_hash="$(shasum -a 256 < "$lock_dir/transcript" | cut -d' ' -f1)"
+printf '%s %s\n' "$cache_key" "$output_hash" > "$lock_dir/receipt"
+mv "$lock_dir/transcript" "$OUTPUT_FILE"
+mv "$lock_dir/receipt" "$receipt"
 printf '%s\n' "$OUTPUT_FILE"

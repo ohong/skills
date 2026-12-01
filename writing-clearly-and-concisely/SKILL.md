@@ -1,6 +1,6 @@
 ---
 name: writing-clearly-and-concisely
-description: Draft, revise, or review any piece of writing when the goal is clear, concise technical prose. Use for word choice, sentence structure, and flow across sentences.
+description: Use for technical edits, including a single sentence in an operator procedure. Clarify actors, conditions, sequence, and terminology while preserving the mechanism.
 ---
 
 # Writing clearly and concisely

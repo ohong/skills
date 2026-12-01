@@ -1,6 +1,6 @@
 ---
 name: writing-with-smart-brevity
-description: Rewrites long-winded, padded or AI-sounding text into Smart Brevity style (Axios / VandeHei, Allen & Schwartz) - main point first, why it matters, ranked support, clear next step - without losing facts, caveats or warmth. Use when the user asks to tighten, shorten, edit, punch up or "make concise" an email, memo, update, announcement, Slack post, summary or doc, mentions Smart Brevity or Axios style, or complains that writing is too long, rambling, buried, or sounds like AI slop.
+description: Use for one-screen leadership updates and decision briefs. Lead with the decision, explain the stakes, rank the evidence, and close with the ask. Also use for explicit Axios-style edits.
 ---
 
 # Writing with Smart Brevity
@@ -28,15 +28,6 @@ Do these in order. Structure first, words last; polishing a sentence you should 
 6. **Scan layer.** One idea per paragraph. Bullets only for 3+ parallel items. Bold the one phrase per section that deserves a second look. Add an axiom label only when it names what a block does.
 7. **Close.** End with who does what by when. If nothing's needed, end when the information ends.
 8. **Verify.** Read it aloud and fix stumbles. Try deleting the last sentence. Diff against the source: same facts, same certainty, same emphasis? If not, repair it.
-
-## AI slop to remove
-
-- **Openers:** "Great question!", "I hope this finds you well", "I wanted to reach out", "In today's fast-paced world", restating the question.
-- **Closers:** "Let me know if you have any questions", "I hope this helps", "In summary..." recaps of what was just said.
-- **Filler:** "It's worth noting", "It's important to remember", "at this point in time", "in order to", "a wide range of", "plays a crucial role".
-- **Inflated words:** utilize, leverage, facilitate, delve, robust, seamless, landscape, journey, unlock, empower, pivotal, holistic.
-- **Tics:** "not just X, but Y", reflexive triplets, stacked hedges ("could potentially perhaps"), "-ing" tails that add fake significance ("..., highlighting the importance of").
-- **Format cargo cult:** a header on a 3-sentence answer, bullets of clipped fragments, bold every third phrase, decorative emoji, every Axios label used whether or not it fits.
 
 ## Don't overcorrect
 

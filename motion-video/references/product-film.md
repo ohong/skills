@@ -2,7 +2,7 @@
 
 Read when the subject is a software product. These rules add to the main pipeline: the captured product UI is the proof, and generated imagery can frame it but never replace it.
 
-When the intake leaves them open, default to 1920×1080, 16:9, 30 fps, 10/20/30-second cuts, music and purposeful sound design, and no voiceover unless it helps this brief. These are production defaults, not aesthetic restrictions. Explicit duration/format/silent/voiceover requests override them. Additional aspect ratios require a composed reframe. The short cuts are not sped-up or abruptly truncated copies of the long one.
+When the intake leaves them open, choose a single cut suited to the destination. Use 1920×1080 at 30 fps for an ordinary landscape player. Choose sound and voiceover according to the brief. These are production defaults, not aesthetic restrictions. Explicit duration/format/silent/voiceover requests override them. Additional aspect ratios require a composed reframe. The short cuts are not sped-up or abruptly truncated copies of the long one.
 
 Making a video includes rendering and inspecting the deliverables. Continue through finished exports unless the user requests concept-only work. A helper skill's preview-only default must not strand this workflow at a Studio preview.
 

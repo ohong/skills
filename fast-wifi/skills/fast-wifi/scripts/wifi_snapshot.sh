@@ -1,7 +1,18 @@
 #!/usr/bin/env bash
 set -u
 
-iface="${1:-en0}"
+iface="${1:-}"
+if [[ -z "$iface" ]]; then
+  iface="$(networksetup -listallhardwareports | awk '
+    /^Hardware Port:/ { wifi = ($0 == "Hardware Port: Wi-Fi" || $0 == "Hardware Port: AirPort") }
+    wifi && /^Device:/ { print $2; exit }
+  ')"
+fi
+if [[ -z "$iface" ]]; then
+  echo "Wi-Fi device not found. Pass an interface from networksetup -listallhardwareports." >&2
+  exit 1
+fi
+printf 'Wi-Fi interface: %s\n' "$iface"
 ping_count="${PING_COUNT:-10}"
 
 section() {

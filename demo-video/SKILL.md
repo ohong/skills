@@ -31,7 +31,7 @@ Use another model when the user needs a different language, voice, or higher exp
 3. Write one narration file per scene, such as `scene01.txt`, paired with `scene01.png`. Keep narration tied to visible actions and results.
 4. Set the scene order and review the script before paid synthesis. Keep one voice and speed across scenes.
 
-When subagents are available, delegate speech generation and rendering after the screenshots and script are ready. Use the environment's actual subagent tool, such as `collaboration.spawn_agent`. Give the worker ordered file paths, narration, output settings, and the requested destination. Keep review and final verification with the main agent. If delegation is unavailable, run the same workflow directly.
+Generate and verify the scenes directly unless the user requests delegation.
 
 ## Generate speech
 
@@ -39,6 +39,7 @@ Run this example from the chosen output directory. It reads `scene01.txt`, saves
 
 ```bash
 /tmp/demo-video-venv/bin/python - <<'PY'
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -53,13 +54,15 @@ text = Path("scene01.txt").read_text().strip()
 if not text:
     raise SystemExit("scene01.txt is empty.")
 
-response_path = Path("scene01.response.json")
+model = "fal-ai/kokoro/american-english"
+arguments = {"prompt": text, "voice": "af_heart", "speed": 1}
+key = hashlib.sha256(json.dumps([model, arguments], sort_keys=True).encode()).hexdigest()
+response_path = Path(f"scene01.{key}.response.json")
 if response_path.exists():
     result = json.loads(response_path.read_text())
 else:
     result = fal_client.subscribe(
-        "fal-ai/kokoro/american-english",
-        arguments={"prompt": text, "voice": "af_heart", "speed": 1},
+        model, arguments=arguments,
     )
     response_path.write_text(json.dumps(result, indent=2))
 
@@ -69,7 +72,7 @@ PY
 
 See the [Kokoro API documentation](https://fal.ai/models/fal-ai/kokoro/american-english/api) for current limits and voice options. The input field is `prompt`; the output is `audio.url`.
 
-Reuse successful audio to avoid paying twice. The example assumes the text, voice, and speed have not changed when a response file exists. After editing them, use a new scene version or remove its stale response and audio deliberately. If a download fails, retry that download from the saved response. For API failures, inspect the error before retrying; stop repeated failures instead of submitting blindly. Do not assume provider-specific concurrency limits.
+Reuse successful audio to avoid paying twice. A change to the narration, model, voice, or speed produces a fresh cache key. After such a change, render the affected scene and final cut to fresh output paths. If a download fails, retry that download from the saved response. For API failures, inspect the error before retrying; stop repeated failures instead of submitting blindly. Do not assume provider-specific concurrency limits.
 
 Validate each downloaded file by checking its audio stream and positive duration, then decoding it. File size alone does not establish validity:
 

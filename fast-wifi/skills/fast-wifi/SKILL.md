@@ -12,13 +12,12 @@ Improve the active connection when possible, and prove what changed with before/
 ## Core Workflow
 
 1. Identify the active interface and route.
-   - Prefer `networksetup -listallhardwareports` to confirm Wi-Fi is `en0`.
-   - Run `route -n get default`, `scutil --nwi`, `ipconfig getsummary en0`, and `system_profiler SPAirPortDataType`.
-   - Use `scripts/wifi_snapshot.sh en0` for a compact first pass.
+   - Run `scripts/wifi_snapshot.sh`. It resolves the Wi-Fi device from hardware ports and prints its name. For the individual checks below, set `iface` to that device.
+   - Run `route -n get default`, `scutil --nwi`, `ipconfig getsummary $iface`, and `system_profiler SPAirPortDataType`.
 
 2. Establish a baseline before changing anything.
-   - Record SSID or network evidence, gateway, IP, PHY mode, band, channel width, signal/noise, transmit rate, DNS, proxy state, first-hop latency, public latency, captive/auth state, and `networkQuality -I en0 -s`.
-   - Separate idle latency from loaded throughput. First-hop latency to the gateway proves whether the issue starts on the local Wi-Fi/AP path.
+   - Record SSID or network evidence, gateway, IP, PHY mode, band, channel width, signal/noise, transmit rate, DNS, proxy state, first-hop latency, public latency, captive/auth state, and `networkQuality -I $iface -s`.
+   - Separate idle latency from loaded throughput. Interpret gateway latency alongside signal, loss, route, and external latency. Public pings and DNS queries follow the system route, which may use a VPN or another interface.
    - If comparing close candidates, take at least two samples or treat download/upload differences under about 10% as noise. Prefer the network with lower loss, lower first-hop latency, and better loaded responsiveness when throughput is effectively tied.
 
 3. Interpret the bottleneck.
@@ -53,7 +52,7 @@ Improve the active connection when possible, and prove what changed with before/
    - Do not request sudo just to run routine diagnostics.
 
 7. Re-measure with the same checks.
-   - Repeat first-hop ping, public ping, Wi-Fi link state, and `networkQuality -I en0 -s`.
+   - Repeat first-hop ping, public ping, Wi-Fi link state, and `networkQuality -I $iface -s`.
    - Report the before/after numbers and whether the goal improved, worsened, or is blocked by AP/router/public-network conditions.
    - When no local fix remains, state that plainly and recommend physical relocation, another official SSID, tethering, or waiting instead of continuing to tweak DNS or privacy settings.
 
@@ -61,9 +60,9 @@ Improve the active connection when possible, and prove what changed with before/
 
 ```sh
 networksetup -listallhardwareports
-networksetup -getairportnetwork en0
+networksetup -getairportnetwork $iface
 system_profiler SPAirPortDataType
-ipconfig getsummary en0
+ipconfig getsummary $iface
 route -n get default
 scutil --nwi
 networksetup -getdnsservers Wi-Fi
@@ -71,11 +70,11 @@ scutil --proxy
 scutil --dns
 ping -c 20 <gateway>
 ping -c 20 1.1.1.1
-networkQuality -I en0 -s
+networkQuality -I $iface -s
 nettop -P -L 1
 ```
 
-`networksetup -getairportnetwork en0` may incorrectly say the Mac is not associated on newer macOS or privacy-constrained networks. If that happens, rely on `system_profiler SPAirPortDataType`, `ipconfig getsummary en0`, and route state.
+`networksetup -getairportnetwork $iface` may incorrectly say the Mac is not associated on newer macOS or privacy-constrained networks. If that happens, rely on `system_profiler SPAirPortDataType`, `ipconfig getsummary $iface`, and route state.
 
 On some macOS builds, the old `airport` command is unavailable and SSIDs may be redacted from command output. Successful `networksetup -setairportnetwork`, changed DHCP lease/client identity, option 82 markers, gateway, channel, and BSSID/radio state can still prove that a join or roam happened.
 
@@ -95,7 +94,7 @@ The final answer includes the current SSID/network evidence, link rate/channel, 
 Run:
 
 ```sh
-scripts/wifi_snapshot.sh en0
+scripts/wifi_snapshot.sh
 ```
 
 The script is read-only and does not require sudo. It gathers the standard diagnostic bundle and runs a short `networkQuality` sample.

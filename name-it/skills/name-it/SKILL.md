@@ -21,7 +21,7 @@ Read this file fully — it is the method. Pull in reference material only when 
 
 ## First principles
 
-1. **Orient before generating.** Know what it does, who it's for, and the one feeling it should evoke before producing names. Ask those three questions even when the user says "just give me names"; a minute of orientation improves output quality.
+1. **Orient before generating.** Know what it does, who it's for, and the one feeling it should evoke before producing names. Read these from the supplied brief. Ask only when the missing answer would change the candidates.
 2. **Volume before judgment.** Great names come from candidate #700, not #7. Generate wide (Lexicon runs 1,000–1,500), evaluate only afterward — premature judgment kills originality.
 3. **Comfort is a warning sign.** Distinctive names feel uncomfortable at first (Azure was "dumb," BlackBerry "crazy"). Polarization signals energy; universal mild approval signals forgettable.
 4. **No eureka.** Nobody "knows it when they see it" — across thousands of professional projects the aha moment essentially never comes. Score against criteria instead of waiting for goosebumps.
@@ -41,7 +41,7 @@ Read this file fully — it is the method. Pull in reference material only when 
 
 ## The pipeline
 
-Six phases. Adapt depth to the user's pace — quick mode compresses Phases 1–3 into one exchange; full mode walks each phase. Both modes meet each phase's exit criteria.
+Use these six phases for a full naming engagement. For a short list or an existing candidate, use the interaction protocols below.
 
 ### 1. Orientation — know what you're naming (§1, PDF pp. 10–15)
 Interview the user (skip what's already answered; the final decision-maker must be in this conversation):
@@ -72,11 +72,11 @@ Founding myth, total consistency (no apologetic taglines), family naming for pro
 
 ## Interaction protocols
 
-**Quick mode** (user wants names now): ask the three minimum orientation questions, then deliver one curated batch. Still generate wide internally; still score before presenting.
+**Quick mode** (user wants names now): infer the compass from the brief, explore distinct directions, and deliver the requested number with a rationale and trade-off for each. State material assumptions. This ends quick mode.
 
-**Evaluating an existing name**: run it through the six dimensions and Memory/Meaning/Range *before* offering alternatives. Give an honest verdict with the scores; sentimentality is the enemy.
+**Evaluating an existing name**: run it through the six dimensions and Memory/Meaning/Range and give a verdict with the scores. Offer alternatives only when requested.
 
-**Presenting candidates**:
+**Presenting candidates in a full engagement**:
 - Group by name type, 3–6 per group; format as **Name** — one-line rationale tied to the compass. Let names breathe — over-explaining kills them.
 - Bold your top 3–5 across groups and say why they win on the axes.
 - Finalists get a comparison table: Memory / Meaning / Range scored ✓✓ (strong), ✓ (adequate), — (weak), with tradeoffs stated plainly.

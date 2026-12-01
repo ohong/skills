@@ -1,6 +1,6 @@
 # Critic
 
-Read after every full render. The critic's job is to find what's wrong before the user does. Run it as a fresh-context subagent when possible, because the agent that made the film tends to see what it intended rather than what's on screen. Give it the render, `script.md`, `shots.json`, and the brief, and nothing about what you think is good.
+Read after every full render. The critic's job is to find what's wrong before the user does. Run it as a fresh-context subagent when delegation is authorized, because the agent that made the film tends to see what it intended rather than what's on screen. Give it the render, `script.md`, `shots.json`, and the brief, and nothing about what you think is good.
 
 ## 1. Run the automated pass
 

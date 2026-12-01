@@ -24,6 +24,8 @@ Check the current official video guide before choosing a model or relying on fil
 
 ### Send the video to Gemini
 
+When the installed `gemini-api` CLI supports the requested processing mode, use its analysis and file commands. Inspect `gemini-api analyze --help` and `gemini-api files --help`, wait for upload processing, and delete any remote file you created on success or failure. Use the SDK procedure below when the CLI is missing or cannot verify the requested mode.
+
 Prefer the Files API for local footage. Send the actual video, including audio when present; a transcript or a handful of screenshots is not a substitute for video analysis.
 
 Use the official Python SDK's client.files.upload(file=path), then poll client.files.get(name=uploaded.name). Wait until the state is ACTIVE. Stop and report the error if it becomes FAILED. Use a bounded processing timeout and a short delay between polls; never poll forever.

@@ -1,6 +1,6 @@
 ---
 name: sense-of-style
-description: Revise rough prose or turn notes into a finished draft using Steven Pinker’s The Sense of Style. Use for edits to clarity, coherence, and voice, or when the user asks for a Pinker-informed revision.
+description: Shape notes or rough prose into a coherent essay, story, or reader-centered explanation. Use for narrative structure, transitions, reveals, or a Pinker-informed edit.
 ---
 
 # The Sense of Style

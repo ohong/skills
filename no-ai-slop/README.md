@@ -24,9 +24,9 @@ It also enforces the fundamentals that make writing good: Lead with the point wh
 
 ## Install
 
-Paste this into Claude Code, Codex, or your favorite AI harness:
+From this checkout, install the maintained edition with:
 
-"Install this skill globally: [https://github.com/petergyang/no-ai-slop](https://github.com/petergyang/no-ai-slop)"
+`uv run python scripts/link-skills.py --only no-ai-slop`
 
 ## Use
 
@@ -38,7 +38,7 @@ Paste this into Claude Code, Codex, or your favorite AI harness:
 [your draft]
 ```
 
-You get back the edited draft plus a short What changed section. The skill makes the minimum effective edit, then checks its own work against [eval.md](eval.md).
+You get back the edited draft plus a short change note unless you requested text only. The skill makes the minimum effective edit, then checks its own work against [eval.md](eval.md).
 
 **2. Detect slop.** Ask whether a piece reads as AI:
 

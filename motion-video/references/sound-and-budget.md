@@ -1,6 +1,6 @@
 # Sound and resource decisions
 
-Read when selecting music/SFX, planning voiceover, or considering an external resource. Oscar permits suitable free sound effects, including the [Pixabay app collection](https://pixabay.com/sound-effects/search/app/). Fal and Suno are pre-approved within the project cap set in SKILL.md; anything else paid needs a budget request. Spend only on an identifiable, material improvement to the final output.
+Read when selecting music/SFX, planning voiceover, or considering an external resource. Oscar permits suitable free sound effects, including the [Pixabay app collection](https://pixabay.com/sound-effects/search/app/). Use the spending scope and cap authorized for this project. Spend only on an identifiable, material improvement to the final output.
 
 ## Build the soundtrack with the edit
 
@@ -38,7 +38,7 @@ In `assets.md`, record title/creator, source page, local filename, retrieval dat
 
 ## Budget requests must be concrete
 
-Fal and Suno calls within the project cap don't need a request; they need the itemized estimate in `brief.md` and a line in `spend.jsonl`. This section covers everything else: buying a stock asset, adding a new paid provider, or going over the cap.
+Fal and Suno calls within an approved provider scope and cap can proceed; they need the itemized estimate in `brief.md` and a line in `spend.jsonl`. This section covers everything else: buying a stock asset, adding a new paid provider, or going over the cap.
 
 Complete the brief, candidate research, and a free rough proof first whenever possible. Propose a purchase only if the candidate is likely to improve a named weak point in the film. Cite the currently verified price; do not turn an illustrative budget into authorization.
 
