@@ -11,7 +11,7 @@ I keep these skills for work I do more than once, from finding a half-remembered
 | [writing-clearly-and-concisely](writing-clearly-and-concisely/) | Clarify the actors, conditions, and sequence in technical instructions. |
 | [writing-with-smart-brevity](writing-with-smart-brevity/) | Write a one-screen leadership update or decision brief. Lead with the ask and keep the caveats that change the decision. |
 | [no-ai-slop](no-ai-slop/) | Spot stock phrases in a draft or edit them out while keeping the writer’s voice. |
-| [writing-for-agents](writing-for-agents/) | Write instructions an agent can follow and check. I adapted and extended [Matt Pocock’s skill](https://github.com/mattpocock/skills/tree/abeeaf95660ba9e8b7c753eb38f441ca707a8823/skills/productivity/writing-for-agents) for my own use. |
+| [writing-for-agents](writing-for-agents/) | Write instructions an agent can follow and check. Synced from [Matt Pocock’s skills](https://github.com/mattpocock/skills/tree/fe3b143d813e0d9f0b22531e4e4c5f239745d643/skills/productivity/writing-for-agents). |
 
 ## Research and creative work
 

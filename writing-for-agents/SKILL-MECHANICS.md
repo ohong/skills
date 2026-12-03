@@ -1,27 +1,22 @@
-# Writing and reviewing a skill
+# Skill mechanics
 
-## Choose a trigger
+The skill-specific branch of [`writing-for-agents`](SKILL.md): what changes when the document is a skill (frontmatter, the invocation choice, and router skills). Everything else about writing it is the universal reference in `SKILL.md`.
 
-When proposing a skill, identify a recurring decision the agent gets wrong or a local fact it repeatedly rediscovers. Look for an existing skill that owns that decision. A one-off instruction can stay with its task.
+## Invocation
 
-For automatic discovery, write a short third-person description using the requester's vocabulary. Include the capability and the condition that makes it relevant. Compare it with the closest installed skill. For example, “revise instructions a coding agent will follow” distinguishes this skill from one that edits a customer newsletter.
+Two choices, trading the two loads:
 
-Preserve the author's choice of automatic or explicit invocation. For an explicit-only skill, Claude Code uses `disable-model-invocation: true` in frontmatter. Codex uses `policy.allow_implicit_invocation: false` in `agents/openai.yaml`. Both can retain a useful description for the human reader.
+- A **model-invoked** skill keeps a `description`, so the agent can fire it autonomously, and other skills can reach it. You can still type its name: model-invocation always _includes_ user reach; a description only ever adds agent discovery, never removes the human's. The description is the skill's top-level context pointer, forced to stay loaded at all times: permanent context load in exchange for discoverability. A model-invoked skill whose content is all reference is also one home for shared reference: another skill can invoke it, so reference needed by several skills lives in one place. Mechanics: omit `disable-model-invocation`, and write a model-facing description carrying the trigger branches (the pointer-writing rules in `SKILL.md` apply in full).
+- A **user-invoked** skill strips the description from the agent's reach: only the human typing its name can invoke it, and no other skill can. Zero context load, but it spends cognitive load: you are the index that must remember it exists. Mechanics: set `disable-model-invocation: true`; the `description` becomes human-facing: a one-line summary, trigger lists stripped.
 
-## Package what the agent needs
+Pick model-invocation only when the agent must reach the skill on its own, or another skill must. If it only ever fires by hand, make it user-invoked and pay no context load.
 
-Keep shared decisions in the entrypoint. Link a branch-specific reference directly from the decision that needs it. Give a long reference a short contents list. Split out a separately discoverable skill only when it serves a distinct request. A single entrypoint can route several related workflows.
+Shared reference that two user-invoked skills both need can live in neither: with no descriptions, neither can fire the other. Push it to a plain file outside the skill system: external reference any skill can point at.
 
-Keep stable constraints in prose. For changing flags or schemas, point to the installed tool's help or the maintained schema. If a bundled snapshot is necessary, record its source and how to regenerate it. Package repeated mechanical checks as scripts when they make execution more reliable. State the prerequisites and what a failed check means.
+## Splitting by invocation
 
-When several manually invoked skills are hard to remember, give the user one entrypoint that names each skill and when to choose it. If several skills need the same definitions, link directly to one shared reference file. This keeps the definitions available whichever skill the user starts with.
+The invocation cut of splitting (the sequence cut lives in `SKILL.md`): split off a model-invoked skill when you have a distinct leading word that should trigger it on its own (a trigger word you actually use in your prompts), or another skill must reach it. You pay context load for the new always-loaded description, so that independent reach has to be worth it.
 
-## Evaluate a revision
+## Router skills
 
-Choose realistic requests and define visible success before judging the wording. Useful cases include a typical request, a tricky variation, and a nearby request that belongs to another skill.
-
-For example, try “Write instructions for our release-note agent,” then “Review the agent instructions in this README.” Both should produce actionable instructions for an agent. “Edit these release notes for customers” should select a prose-editing workflow.
-
-Compare the same cases with and without the revision in fresh sessions on the intended model. Leave the skill name out when testing discovery. For execution, inspect the resulting work and which references or tools the agent used. A valid file alone proves little about behavior.
-
-When a run fails, locate the first wrong decision. Did the agent miss the trigger, lack a prerequisite, or accept a bad result? Change the instruction responsible and replay the case. Keep evidence of what actually improved.
+When user-invoked skills multiply past what you can remember, that piled-up cognitive load is cured by a **router skill**: one user-invoked skill that names the others and when to reach for each, so the human has one skill to remember instead of many. It can only hint, never fire them: user-invoked skills have no description, so nothing but the human can reach them.
