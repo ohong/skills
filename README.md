@@ -25,6 +25,7 @@ I keep these skills for work I do more than once, from finding a half-remembered
 | [video-analysis](video-analysis/) | Ask questions about a local video or get a timestamped summary and critique. |
 | [demo-video](demo-video/) | Make a narrated product demo from browser screenshots. |
 | [motion-video](motion-video/) | Direct a launch film or animated explainer, from shot planning through sound and perceptual review. |
+| [property-walkthrough](property-walkthrough/) | Reconstruct a property in Blender and deliver a playable first-person walkthrough. |
 
 ## Everyday work
 

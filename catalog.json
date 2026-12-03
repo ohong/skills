@@ -50,6 +50,12 @@
       "installation": "symlink"
     },
     {
+      "name": "property-walkthrough",
+      "path": "property-walkthrough",
+      "description": "Build a walkable property scene in Blender from floor plans, listing photos, scans, or staging references. Use for first-person architectural reconstruction and virtual property tours.",
+      "installation": "symlink"
+    },
+    {
       "name": "quarterly-derisk-exercise",
       "path": "quarterly-derisk-exercise",
       "description": "Ask Oscar the \"5 questions to de-risk life\" exercise, once a quarter.",
