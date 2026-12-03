@@ -61,3 +61,13 @@ For skills packaged as Claude plugins, you can use the marketplace instead.
 ```
 
 Start a fresh agent session to pick up the installation. For the older Codex-specific directory, use `--agents codex`. If you maintain a local catalog for skills under the Git-ignored `private/` directory, use `--include-local`. See [maintenance notes](MAINTENANCE.md) for the repository’s history.
+
+### Move links off a checkout alias
+
+While the old checkout path still exists as a symlink, preview which installed links use it:
+
+```sh
+python3 scripts/link-skills.py --migrate-from ~/dev/agent-skills --agents agents,claude,codex --dry-run
+```
+
+Run again without `--dry-run` to retarget those links. This also covers already-installed private skills. Repeat with `--target <project>` for projects with local skill directories. A second preview should report zero links.
