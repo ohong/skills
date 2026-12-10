@@ -82,7 +82,7 @@
     {
       "name": "spring-cleaning",
       "path": "spring-cleaning",
-      "description": "Inspect Mac disk use, identify recoverable space, and carry out scoped cleanup with verification. Use for low-storage or disk-cleanup requests; keep requests for plans or explanations read-only.",
+      "description": "Inspect Mac disk use, audit duplicate Git checkouts for offloading, and carry out scoped cleanup with verification. Keep audit and plan requests read-only.",
       "installation": "symlink"
     },
     {

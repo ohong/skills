@@ -1,6 +1,6 @@
 ---
 name: spring-cleaning
-description: Inspect Mac disk use, identify recoverable space, and carry out scoped cleanup with verification. Use for low-storage or disk-cleanup requests; keep requests for plans or explanations read-only.
+description: Inspect Mac disk use, audit duplicate Git checkouts for offloading, and carry out scoped cleanup with verification. Keep audit and plan requests read-only.
 ---
 
 # Spring Cleaning
@@ -44,6 +44,8 @@ Present a short, ranked set of exact paths or app-managed objects. For each, sta
 - The exact action and a useful verification check.
 
 Read [category guidance](references/categories.md) only for relevant categories.
+For a folder of projects or suspected duplicate clones, start with the
+[checkout offload audit](references/checkout-offload.md).
 Read [the worktree process](references/worktrees.md) before any Git or Codex
 worktree removal or metadata pruning. Clean Git status alone never proves disuse.
 
