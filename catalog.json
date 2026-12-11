@@ -46,7 +46,7 @@
     {
       "name": "post-walk",
       "path": "post-walk/skills/post-walk",
-      "description": "Process a local Apple Voice Memo into an archived transcript, project notes, tasks, todos, and drafts. Use only when explicitly asked to process a walk or commute memo.",
+      "description": "Turn a walk or commute voice memo into a clean transcript, tasks the agent carries out, and a short list of things for the user to deal with at their desk. Use only when explicitly asked to process a walk memo.",
       "installation": "symlink"
     },
     {
