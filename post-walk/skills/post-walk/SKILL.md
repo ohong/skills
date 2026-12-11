@@ -13,17 +13,17 @@ This skill sets the workflow, not the tools. Pick whatever tools work best where
 
 ## Workflow
 
-1. **Find the memo.** If you were given a file, use it. Otherwise take the recordings made since the last run. On a Mac, Apple Voice Memos keeps them in `~/Library/Group Containers/group.com.apple.VoiceMemos.shared/Recordings/`, and an iCloud recording may only download once the Voice Memos app is opened. Skip a memo you've already processed; a hash of the audio makes a good key. If memos exist but you can't read them, stop and say so. Never report "nothing new" when you couldn't look.
+1. **Find the memo.** If you were given a file, use it. Otherwise take every recording you haven't processed yet. On a Mac, Apple Voice Memos keeps them in `~/Library/Group Containers/group.com.apple.VoiceMemos.shared/Recordings/`, and an iCloud recording may only download once the Voice Memos app is opened. Keep a list of processed memos, keyed by a hash of the audio, alongside the archive, so a later run also catches a recording that arrived from iCloud late. On the first run, with no list yet, take only the last day's recordings and say so. If memos exist but you can't read them, stop and say so. Never report "nothing new" when you couldn't look.
 
-2. **Transcribe** with Google's `gemini-3.5-transcribe` model in the Gemini API ([docs](https://ai.google.dev/gemini-api/docs/transcribe)). Pass names and jargon the user often says as custom vocabulary if you have a list. Compare the transcript's length with the audio's: one much shorter than the recording was probably cut off, so split the audio at silences and transcribe the parts. Keep the verbatim transcript as the record.
+2. **Transcribe** with Google's `gemini-3.5-transcribe` model in the Gemini API ([docs](https://ai.google.dev/gemini-api/docs/transcribe)), in its default `verbatim` mode, and save that transcript unchanged as the record. Pass names and jargon the user often says as custom vocabulary if you have a list. The model takes up to an hour per request, so split longer audio at silences. Compare the transcript's length with the audio's: one much shorter than the recording was probably cut off, so split it and transcribe the parts.
 
-3. **Clean it up**, the way Descript does: drop silences, filler words ("um", "uh", "like", "you know"), stutters, repeats and false starts, and anything the user takes back ("strike that", "scratch that"). Fix words the model plainly misheard, using context. Keep the user's own words and meaning, add paragraph breaks, and don't summarize. The model's `smart` mode does most of this in the transcription call itself.
+3. **Clean it up**, the way Descript does, working from the verbatim copy: drop silences, filler words ("um", "uh", "like", "you know"), stutters, repeats and false starts, and anything the user takes back ("strike that", "scratch that"). Fix words the model plainly misheard, using context. Keep the user's own words and meaning, add paragraph breaks, and don't summarize. A second pass in the model's `smart` mode does most of this, but never in place of the verbatim record.
 
-4. **Extract** with the prompt below.
+4. **Extract** with the prompt below, and save the result before you act on it.
 
-5. **Act.** Do the agent tasks your permissions allow. Anything that spends money, speaks for the user, or can't be undone goes on the desk list as a yes or no instead.
+5. **Act.** Do the agent tasks your permissions allow. Anything that spends money, speaks for the user, or can't be undone goes on the desk list as a yes or no instead. Before filing a to-do or reminder, check that it isn't already there. Mark each item done in the saved extraction as you finish it, with whatever ID the tool returned, so a rerun after a failure picks up where it stopped and doesn't file anything twice.
 
-6. **Archive** the audio, both transcripts and the outputs together, in one folder per memo. Use the user's Google Drive folder `Voice memos` unless they've named another place. If you can't reach it, save locally and say where.
+6. **Archive** the audio, both transcripts and the outputs together, in one folder per memo. Use the user's Google Drive folder `Voice memos` unless they've named another place. If you can't reach it, save locally and say where. Add the memo to the processed list only once everything is saved.
 
 7. **Report** in one message: which memos you processed, what you did, the desk list, where everything is saved, and anything that failed.
 
@@ -42,6 +42,6 @@ Rules:
 - Every thought lands in exactly one list. Drop nothing and invent nothing.
 - Only a commitment ("I need to", "remind me to") becomes a to-do. A musing is a note.
 - Turn relative dates ("next Tuesday") into real dates using the recording date.
-- When the user talks to the agent directly ("Claude, ..."), treat it as an instruction for that item.
+- When the user talks to the agent directly ("Claude, ..."), treat it as an instruction for that item, within the same limits as any other task.
 - If you can't tell where something belongs, put it on the desk list.
 ```
