@@ -1,9 +1,18 @@
 ---
 name: disk-cleanup
-description: "Use when a project or machine is bloated with agent leftovers, or before/after long agent runs"
+description: "Audit a named project for generated files and agent leftovers. Preview or apply approved cleanup, quarantine, restore, and purge."
 ---
 
 # Disk Cleanup
+
+Use `spring-cleaning` first for a low Mac disk, offloading, duplicate checkouts,
+or worktree decisions. Start here for a specific project. Never treat an entire
+home directory or a folder of independent checkouts as one cleanup root.
+
+For unattended checks, use the checkout's [pressure helper](../../scripts/pressure.py)
+with `--project dev/example`. It measures top-level output directories below
+20% free without writing a project audit. A directory name does not establish
+that its contents are disposable. Run the full review before any action.
 
 1. **Scan.** Confirm the physical project root and run [scan](../disk-hygiene/scripts/scan). The only output it writes is the project audit. Add `--include-agent-dirs` for a read-only inventory of the usual agent directories, caches, and temporary storage. Show the audit link, reclaimable space, and largest candidates before seeking approval.
 2. **Review.** Group the dry-run plan by deletion and quarantine. Flag age-based candidates and content duplicates for closer review. Protect paths with `.disk-hygiene-keep` in the target root. It accepts one additive glob per line. A leading slash anchors the match to the root. A bare name matches any component. Directory matches protect descendants. Select a separate root to clean an optional machine directory. Review orphaned worktrees with unverifiable indexes manually.

@@ -1,6 +1,6 @@
 ---
 name: spring-cleaning
-description: Inspect Mac disk use, audit duplicate Git checkouts for offloading, and carry out scoped cleanup with verification. Keep audit and plan requests read-only.
+description: Diagnose low Mac disk space, plan offloads, audit duplicate checkouts and worktrees, and verify approved recovery. Keep audits and plans read-only.
 ---
 
 # Spring Cleaning
@@ -8,6 +8,24 @@ description: Inspect Mac disk use, audit duplicate Git checkouts for offloading,
 Recover useful disk space and verify the result. A list of suggestions does not
 complete an authorized cleanup request. Keep plan-only requests read-only.
 Plan-only requests still permit the read-only inspection needed for a grounded plan.
+
+## Low-space alerts
+
+Measure available bytes on the home volume divided by its total capacity.
+Use a 20% reserve unless the user specifies another target. Round the target
+up to whole bytes. Report the shortfall per Mac. Exclude external disks,
+cloud quotas, and purgeable estimates from the reserve.
+
+For unattended checks in the full skills checkout, run
+`uv run python -B scripts/pressure.py --path .cache --project dev/example`
+with named, home-relative targets. The helper returns JSON and skips directory
+scans at or above 20%. A scheduler must invoke it. A low reading authorizes
+inspection only. Keep partial results visible and avoid repeated scans while low.
+
+For interactive Mac reviews, inspect DaisyDisk before preparing cleanup commands.
+Hand a specific project's generated files or agent leftovers to `disk-cleanup`
+if installed. Keep worktree and offload decisions here. Count recovery only
+after remeasuring local free space. Quarantine on the same disk frees no space.
 
 ## Inspect a bounded scope
 

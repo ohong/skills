@@ -20,3 +20,14 @@ Do not prescribe arbitrary symlinks for app data or cloud-sync databases.
 For offloading, inspect the destination and validate the copy before removing the
 source. External storage can be disconnected; path absence is not deletion evidence.
 APFS snapshots or shared blocks may keep blocks allocated after files disappear.
+
+Use a mounted external SSD for large working media, render intermediates, and
+recovery copies. Check the mount identity, available capacity, and live path
+dependencies. Compare file counts and checksums, then reopen the project or
+test a restore from the destination. Keep originals pending scoped approval.
+
+Use streamed Google Drive for approved finished exports and cold documents.
+Verify upload completion and reopen or download a sample independently before
+using the provider's online-only control. Do not mirror the archive back to
+the startup disk. Keep credentials, active Git trees, app databases, and
+agent history out of synced folders.
