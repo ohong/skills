@@ -18,12 +18,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--path", type=under_home, action="append", default=[])
     parser.add_argument("--project", type=under_home, action="append", default=[])
+    parser.add_argument("--reserve", type=int, default=30, help="Minimum free percentage (default: 30)")
     parser.add_argument("--checkout", type=Path, default=Path(__file__).resolve().parents[1])
     args = parser.parse_args()
     if not args.path and not args.project:
         parser.error("Specify --path or --project")
+    if not 1 <= args.reserve <= 99:
+        parser.error("--reserve must be between 1 and 99")
     total, _, free = shutil.disk_usage(Path.home())
-    report = {"total": total, "free": free, "low": free * 5 < total, "items": [], "errors": []}
+    target = (total * args.reserve + 99) // 100
+    report = {"total": total, "free": free, "low": free < target, "reserve": args.reserve,
+              "shortfall": max(0, target - free), "items": [], "errors": []}
     if not report["low"]:
         print(json.dumps(report))
         return

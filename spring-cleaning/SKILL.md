@@ -12,20 +12,37 @@ Plan-only requests still permit the read-only inspection needed for a grounded p
 ## Low-space alerts
 
 Measure available bytes on the home volume divided by its total capacity.
-Use a 20% reserve unless the user specifies another target. Round the target
+Use a 30% reserve unless the user specifies another target. Round the target
 up to whole bytes. Report the shortfall per Mac. Exclude external disks,
 cloud quotas, and purgeable estimates from the reserve.
 
 For unattended checks in the full skills checkout, run
 `uv run python -B scripts/pressure.py --path .cache --project dev/example`
 with named, home-relative targets. The helper returns JSON and skips directory
-scans at or above 20%. A scheduler must invoke it. A low reading authorizes
+scans at or above 30%. Pass `--reserve N` for another percentage.
+A scheduler must invoke it. A low reading authorizes
 inspection only. Keep partial results visible and avoid repeated scans while low.
 
 For interactive Mac reviews, inspect DaisyDisk before preparing cleanup commands.
 Hand a specific project's generated files or agent leftovers to `disk-cleanup`
 if installed. Keep worktree and offload decisions here. Count recovery only
 after remeasuring local free space. Quarantine on the same disk frees no space.
+
+## Offload archived projects
+
+Check which work is recoverable from GitHub using the checkout audit below.
+Git-ignored files can include credentials, private data and unique outputs.
+Send only reviewed, non-sensitive exports to the user's private Google Drive.
+Verify remote size and checksum before using Remove Download. Deleting a synced
+file can delete the remote copy.
+
+Keep working files and recovery copies on the selected external SSD. Verify
+the volume UUID, free space and encryption first. Protect private history
+and credentials from unencrypted storage. Copy to a new path and compare
+relative paths, file hashes, and link targets. Recheck for changes and open
+files before retiring a source. Test the original workflow through any new
+path. Record the source, destination, recovery steps and measured space change.
+If the target cannot be reached within scope, state the remaining shortfall.
 
 ## Inspect a bounded scope
 

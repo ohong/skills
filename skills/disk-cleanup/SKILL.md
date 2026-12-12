@@ -11,7 +11,7 @@ home directory or a folder of independent checkouts as one cleanup root.
 
 For unattended checks, use the checkout's [pressure helper](../../scripts/pressure.py)
 with `--project dev/example`. It measures top-level output directories below
-20% free without writing a project audit. A directory name does not establish
+30% free without writing a project audit. A directory name does not establish
 that its contents are disposable. Run the full review before any action.
 
 1. **Scan.** Confirm the physical project root and run [scan](../disk-hygiene/scripts/scan). The only output it writes is the project audit. Add `--include-agent-dirs` for a read-only inventory of the usual agent directories, caches, and temporary storage. Show the audit link, reclaimable space, and largest candidates before seeking approval.
