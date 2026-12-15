@@ -35,7 +35,7 @@ These are goals, not rules. When a goal and the material pull apart, serve the r
 
 ## Mechanics
 
-- Canadian-flavoured spelling in essays and personal writing (favourite, realise, analyse). Match the existing spelling in a repo's docs.
+- British spelling everywhere Oscar writes (favourite, realise, analyse, colour, programme where it means a plan). Keep a quotation, product name, or code identifier as it is.
 - Em-dashes appear in Oscar's essays, but newer product and agent-facing copy avoids them. Default to commas, colons, or a new sentence; use an em-dash only for a deliberate aside in long-form.
 - Italics for the word that carries the stress, sparingly.
 - Footnotes for tangents in essays rather than parentheses that break the flow.
