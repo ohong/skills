@@ -1,57 +1,47 @@
 ---
 name: post-walk
-description: Process a local Apple Voice Memo into an archived transcript, project notes, tasks, todos, and drafts. Use only when explicitly asked to process a walk or commute memo.
+description: Turn a walk or commute voice memo into a clean transcript, tasks the agent carries out, and a short list of things for the user to deal with at their desk. Use only when explicitly asked to process a walk memo.
 ---
 
-# Post-Walk Memo Processor
+# Post-Walk
 
-Memo to final report with no pauses in between. Do not launch follow-on work unless explicitly asked.
+A walk memo is a brain dump. The user talks to capture as much as possible in one go. Your job is to get every thought down, decide what should happen to each one, do the parts you can, and hand back only what needs the user.
 
-## Pick the memo
+This skill sets the workflow, not the tools. Pick whatever tools work best where you run: the Gemini client, audio utilities, file storage and task manager are your call.
 
-- Argument is a file path → use it (expand `~`, verify it exists).
-- Otherwise → newest `*.m4a` by mtime in `~/Library/Group Containers/group.com.apple.VoiceMemos.shared/Recordings/`. A non-path argument is a hint for naming/context/prioritization only.
-- Note path, recording timestamp, and duration (`mdls`, `stat`, `ffprobe`, or `afinfo`). If older than ~12h, flag as possibly stale and proceed.
+**Prerequisite:** a Gemini API key is already available to you (usually `GEMINI_API_KEY`). Don't set one up. If it's missing, stop and say so.
 
-## Transcribe
+## Workflow
 
-Choose the walk folder below before transcription. Reuse the existing folder for this recording on retries. Pass its `transcript.raw.txt` path explicitly and keep the adjacent receipt. The helper verifies a receipt against the audio, transcription settings, and saved text before skipping a paid call.
+1. **Find the memo.** If you were given a file, use it. Otherwise take every recording you haven't processed yet. On a Mac, Apple Voice Memos keeps them in `~/Library/Group Containers/group.com.apple.VoiceMemos.shared/Recordings/`, and an iCloud recording may only download once the Voice Memos app is opened. Keep a list of processed memos, keyed by a hash of the audio, alongside the archive, so a later run also catches a recording that arrived from iCloud late. On the first run, with no list yet, take only the last day's recordings and say so. If memos exist but you can't read them, stop and say so. Never report "nothing new" when you couldn't look.
 
-Run `${CLAUDE_PLUGIN_ROOT}/skills/post-walk/scripts/transcribe.sh <audio-file> [output.txt]` (path relative to this skill directory outside Claude Code). It speeds the audio up with ffmpeg before uploading to fal.ai Wizper — Wizper bills per audio second, and ASR handles sped-up speech fine. Factor: `--speed N` flag > `POST_WALK_SPEED` env var > 2.5 default; `--speed 1` uploads unmodified. Requires `FAL_KEY` (env, `./.env`, `./.env.local`, or `~/.zshenv`/`~/.zprofile`/`~/.zshrc`) and ffmpeg. Prints only the transcript path on success; errors go to stderr. Don't paste raw API responses into the report unless explaining a failure.
+2. **Transcribe** with Google's `gemini-transcribe-1` model in the Gemini API ([model page](https://ai.google.dev/gemini-api/docs/models/gemini-transcribe-1)), in its default `verbatim` mode, and save that transcript unchanged as the record. If the user keeps a glossary of names and jargon, pass it as `custom_vocabulary` (up to 1,000 terms). The model takes up to eight hours per request; split anything longer at silences. Compare the transcript's length with the audio's: one much shorter than the recording was probably cut off, so split it and transcribe the parts.
 
-## Archive
+3. **Clean it up**, the way Descript does, working from the verbatim copy: drop silences, filler words ("um", "uh", "like", "you know"), stutters, repeats and false starts, and anything the user takes back ("strike that", "scratch that"). Fix words the model plainly misheard, using context. Keep the user's own words and meaning, add paragraph breaks, and don't summarize. A second pass in the model's `smart` mode does most of this, but never in place of the verbatim record.
 
-One walk folder: `docs/walks/YYYY-MM-DD-<short-slug>/` inside a git repo, else `~/walks/YYYY-MM-DD-<short-slug>/`. Slug = strongest memo theme (or the user's hint); fall back to `walk-notes`.
+4. **Extract** with the prompt below, and save the result before you act on it.
 
-- `transcript.raw.txt` — raw helper output, unchanged.
-- `transcript.md` — cleaned transcript (fix obvious ASR errors, add paragraph breaks, preserve the speaker's words) plus a short summary and a `Misc` section.
-- `docs/<n>-<slug>.md` — one agent-context doc per substantial idea.
-- `tasks.md`, `todos.md`, `drafts.md` — per the buckets below.
+5. **Act.** Do the agent tasks your permissions allow. Anything that spends money, speaks for the user, or can't be undone goes on the desk list as a yes or no instead. Before filing a to-do or reminder, check that it isn't already there. Mark each item done in the saved extraction as you finish it, with whatever ID the tool returned, so a rerun after a failure picks up where it stopped and doesn't file anything twice.
 
-## Buckets
+6. **Archive** the audio, both transcripts and the outputs together, in one folder per memo. Use the user's Google Drive folder `Voice memos` unless they've named another place. If you can't reach it, save locally and say where. Add the memo to the processed list only once everything is saved.
 
-Read the whole transcript before partitioning. Every piece of content lands in exactly one bucket — nothing dropped, nothing invented.
+7. **Report** in one message: which memos you processed, what you did, the desk list, where everything is saved, and anything that failed.
 
-- **Context docs**: per substantial idea, broad and deep agent context — problem, background, goals, constraints, useful facts, approaches, open questions. Don't compress away nuance. Open each with: `> AI-written doc derived from voice memo <date>, intended as context for agents.`
-- **Eng tasks** (`tasks.md`): title, spec, acceptance criteria, context-doc links, and a readiness label — `ready` (agent can start unaided) or `needs-input` (ambiguous).
-- **Todos**: record each personal action in the walk’s `todos.md` before adding it to Things. Give it a stable marker derived from the recording hash and its original todo number. Include that marker in the Things notes and record the returned item ID immediately. On resume, reuse the ledger and skip confirmed IDs. For an uncertain add, look up the marker in Things, including completed items. Retry only after confirming absence; otherwise leave the item pending locally. If Things is unavailable, deliver the pending items in the ledger.
-- **Drafts** (`drafts.md`): emails, tweets, messages, essays as clean sendable drafts, separated by destination/audience.
-- **Misc**: real but unclassifiable → `transcript.md` under `Misc`.
+## Extraction prompt
 
-## Optional task handoff
+Fill in the recording date and give the model the cleaned transcript.
 
-Only when explicitly requested, and only after the artifacts above exist:
+```text
+This is a voice memo the user recorded on a walk on {date}. It's a brain dump: they said everything on their mind so that you can decide what happens next. Read the whole transcript, then sort every thought into one of three lists.
 
-1. Write a self-contained prompt file per task at `agent-prompts/<task-slug>.md`: embedded context-doc content, spec, acceptance criteria, repo/path hints, constraints, deliverables.
-2. Launch only `ready` tasks, via the current Codex task mechanism; `needs-input` tasks stay as files.
-3. Record each launch, prompt path, and check-back instructions in the report.
+1. Agent tasks: things an agent can do or move forward without the user, such as research, drafts, specs, reminders and to-dos to file. For each: a short title, what done looks like, the context from the memo it needs, and the paragraph it came from.
+2. Desk list: things only the user can do or decide once they're back at their desk. Most important first, at most one screen. For each decision: the question, your recommended answer, and what the answer unblocks.
+3. Notes: ideas and facts worth keeping that are neither, grouped by topic.
 
-If launching fails, leave the prompt files and report the exact blocker.
-
-## Autonomy
-
-One interaction point: the final report. Choose conservative defaults, log deviations, surface unresolved ambiguity at the end. Stop early only for hard blockers (missing audio, failed transcription, unwritable archive, tool failure that would corrupt outputs) — then report what was tried and what exact input is needed.
-
-## Final report
-
-One concise summary: memo picked (path, timestamp, duration, stale warning); transcript and walk-folder paths; context docs; tasks by readiness; todos filed in Things vs `todos.md`; drafts; any launches and how to check them; open questions. Link paths — no transcript excerpts.
+Rules:
+- Every thought lands in exactly one list. Drop nothing and invent nothing.
+- Only a commitment ("I need to", "remind me to") becomes a to-do. A musing is a note.
+- Turn relative dates ("next Tuesday") into real dates using the recording date.
+- When the user talks to the agent directly ("Claude, ..."), treat it as an instruction for that item, within the same limits as any other task.
+- If you can't tell where something belongs, put it on the desk list.
+```

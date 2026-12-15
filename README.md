@@ -31,7 +31,7 @@ I keep these skills for work I do more than once, from finding a half-remembered
 
 | Skill | When to use it |
 |---|---|
-| [post-walk](post-walk/skills/post-walk/) | Turn an Apple Voice Memo into a transcript, project notes, tasks, and drafts. |
+| [post-walk](post-walk/skills/post-walk/) | Turn a walk memo into a clean transcript, tasks your agent does, and a short list of decisions for you. |
 | [quarterly-derisk-exercise](quarterly-derisk-exercise/) | Work through five questions about what could go wrong and what you can do now. |
 | [fast-wifi](fast-wifi/skills/fast-wifi/) | Measure a slow Mac network connection and narrow down the cause. |
 | [spring-cleaning](spring-cleaning/) | Find what takes up space on a Mac, clean up the items you choose, and measure what you recovered. |
