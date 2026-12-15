@@ -44,6 +44,12 @@
       "installation": "symlink"
     },
     {
+      "name": "oscar-voice",
+      "path": "oscar-voice",
+      "description": "Write or edit anything published as Oscar Hong, such as a launch post, README, tweet, reply, essay, or application answer. Use when a draft should sound like Oscar rather than a generic assistant.",
+      "installation": "symlink"
+    },
+    {
       "name": "post-walk",
       "path": "post-walk/skills/post-walk",
       "description": "Turn a walk or commute voice memo into a clean transcript, tasks the agent carries out, and a short list of things for the user to deal with at their desk. Use only when explicitly asked to process a walk memo.",
