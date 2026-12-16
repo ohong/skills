@@ -2,6 +2,12 @@
   "repository": "ohong/skills",
   "skills": [
     {
+      "name": "create-mascot",
+      "path": "create-mascot/skills/create-mascot",
+      "description": "Design an original, expressive mascot for a web project and model it as an editable, animatable 3D asset using Blender MCP in headless mode.",
+      "installation": "symlink"
+    },
+    {
       "name": "demo-video",
       "path": "demo-video",
       "description": "Create a narrated MP4 demo from browser screenshots, low-cost fal.ai text-to-speech, and ffmpeg. Use for still-image product walkthroughs synchronized to narration.",
@@ -17,6 +23,12 @@
       "name": "distill-taste",
       "path": "distill-taste/skills/distill-taste",
       "description": "Deep-research a named person's (or group of people's) public writing, interviews, and talks, then distill their taste into a standalone installable ask-person advisor skill. Use for \"/distill-taste name\", \"make a skill from a person's taste\", \"I want feedback from a person's perspective\", or refreshing an existing ask-* persona. Not for applying an already-installed ask-* skill, and not for private individuals with no public footprint.",
+      "installation": "symlink"
+    },
+    {
+      "name": "draft-tweet",
+      "path": "draft-tweet",
+      "description": "Draft or revise an X post, quote tweet, or reply from a rough idea, notes, or an existing draft. Use when the user wants natural wording, a post in their own voice, or help cutting AI-sounding copy.",
       "installation": "symlink"
     },
     {

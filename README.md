@@ -6,6 +6,7 @@ I keep these skills for work I do more than once, from finding a half-remembered
 
 | Skill | When to use it |
 |---|---|
+| [draft-tweet](draft-tweet/) | Turn a rough idea into an X post or edit a draft while keeping your voice and facts. |
 | [draft-zero](draft-zero/) | Talk through an essay idea and come away with an outline in your own words. |
 | [sense-of-style](sense-of-style/) | Shape rough notes into a piece a reader can follow, using Steven Pinker’s *The Sense of Style*. |
 | [writing-clearly-and-concisely](writing-clearly-and-concisely/) | Clarify the actors, conditions, and sequence in technical instructions. |
@@ -26,6 +27,7 @@ I keep these skills for work I do more than once, from finding a half-remembered
 | [video-analysis](video-analysis/) | Ask questions about a local video or get a timestamped summary and critique. |
 | [demo-video](demo-video/) | Make a narrated product demo from browser screenshots. |
 | [motion-video](motion-video/) | Direct a launch film or animated explainer, from shot planning through sound and perceptual review. |
+| [create-mascot](create-mascot/skills/create-mascot/) | Design an original mascot and model it as an editable 3D character using headless Blender MCP. |
 | [property-walkthrough](property-walkthrough/) | Reconstruct a property in Blender and deliver a playable first-person walkthrough. |
 
 ## Everyday work
@@ -35,6 +37,7 @@ I keep these skills for work I do more than once, from finding a half-remembered
 | [post-walk](post-walk/skills/post-walk/) | Turn a walk memo into a clean transcript, tasks your agent does, and a short list of decisions for you. |
 | [quarterly-derisk-exercise](quarterly-derisk-exercise/) | Work through five questions about what could go wrong and what you can do now. |
 | [fast-wifi](fast-wifi/skills/fast-wifi/) | Measure a slow Mac network connection and narrow down the cause. |
+| [disk-cleanup](skills/disk-cleanup/) | Audit agent leftovers, quarantine approved files, and propose cleanup habits for the project. |
 | [spring-cleaning](spring-cleaning/) | Find what takes up space on a Mac, clean up the items you choose, and measure what you recovered. |
 
 ## Install

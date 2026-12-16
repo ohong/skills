@@ -79,6 +79,11 @@ def main():
             parser.error(f'Missing canonical skill: {source}')
         for agent in agents:
             destination = target / f'.{agent}' / 'skills' / item['name']
+            blocked_parent = next((parent for parent in destination.parents
+                                   if (parent.exists() or parent.is_symlink()) and not parent.is_dir()), None)
+            if blocked_parent is not None:
+                conflicts.append(str(blocked_parent))
+                continue
             if destination.is_symlink() and destination.resolve() == source.resolve():
                 continue
             if destination.exists() or destination.is_symlink():
