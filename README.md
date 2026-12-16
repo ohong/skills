@@ -10,6 +10,7 @@ I keep these skills for work I do more than once, from finding a half-remembered
 | [sense-of-style](sense-of-style/) | Shape rough notes into a piece a reader can follow, using Steven Pinker’s *The Sense of Style*. |
 | [writing-clearly-and-concisely](writing-clearly-and-concisely/) | Clarify the actors, conditions, and sequence in technical instructions. |
 | [writing-with-smart-brevity](writing-with-smart-brevity/) | Write a one-screen leadership update or decision brief. Lead with the ask and keep the caveats that change the decision. |
+| [oscar-voice](oscar-voice/) | Write a launch post, README, reply, or essay that sounds like me, with examples from my published writing. |
 | [no-ai-slop](no-ai-slop/) | Spot stock phrases in a draft or edit them out while keeping the writer’s voice. |
 | [writing-for-agents](writing-for-agents/) | Write instructions an agent can follow and check. Synced from [Matt Pocock’s skills](https://github.com/mattpocock/skills/tree/fe3b143d813e0d9f0b22531e4e4c5f239745d643/skills/productivity/writing-for-agents). |
 
@@ -31,7 +32,7 @@ I keep these skills for work I do more than once, from finding a half-remembered
 
 | Skill | When to use it |
 |---|---|
-| [post-walk](post-walk/skills/post-walk/) | Turn an Apple Voice Memo into a transcript, project notes, tasks, and drafts. |
+| [post-walk](post-walk/skills/post-walk/) | Turn a walk memo into a clean transcript, tasks your agent does, and a short list of decisions for you. |
 | [quarterly-derisk-exercise](quarterly-derisk-exercise/) | Work through five questions about what could go wrong and what you can do now. |
 | [fast-wifi](fast-wifi/skills/fast-wifi/) | Measure a slow Mac network connection and narrow down the cause. |
 | [spring-cleaning](spring-cleaning/) | Find what takes up space on a Mac, clean up the items you choose, and measure what you recovered. |

@@ -62,8 +62,8 @@
     {
       "name": "post-walk",
       "source": "./post-walk",
-      "description": "Turn an Apple Voice Memo into project notes, tasks, todos, and drafts.",
-      "version": "0.1.1",
+      "description": "Turn a walk voice memo into a clean transcript, agent tasks, and a desk list of decisions.",
+      "version": "0.2.0",
       "author": {
         "name": "Oscar Hong"
       },
