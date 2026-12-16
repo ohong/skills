@@ -8,6 +8,12 @@
       "installation": "symlink"
     },
     {
+      "name": "disk-cleanup",
+      "path": "skills/disk-cleanup",
+      "description": "Audit project or machine storage for agent leftovers and clean up approved items with guarded deletion and recoverable quarantine.",
+      "installation": "symlink"
+    },
+    {
       "name": "distill-taste",
       "path": "distill-taste/skills/distill-taste",
       "description": "Deep-research a named person's (or group of people's) public writing, interviews, and talks, then distill their taste into a standalone installable ask-person advisor skill. Use for \"/distill-taste name\", \"make a skill from a person's taste\", \"I want feedback from a person's perspective\", or refreshing an existing ask-* persona. Not for applying an already-installed ask-* skill, and not for private individuals with no public footprint.",

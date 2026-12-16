@@ -96,8 +96,15 @@ inspect them and proceed without repetitive blanket approval questions. If scope
 is unresolved, finish the read-only inspection and present concrete targets for
 the user's decision before deleting them. A screenshot alone authorizes inspection.
 
-Prefer supported app removal and package-manager cleanup over deleting internal
-folders. Generate commands only for inspected, exact targets. Use quoted paths,
+Check which package manager owns each Mac app before removing it.
+For Homebrew casks, inspect the cask's zap targets and prefer
+`brew uninstall --cask --zap <cask>` when all targets are in scope.
+For apps installed outside Homebrew, preview with `mole uninstall --dry-run`
+and prefer `mole uninstall` for the reviewed apps. If either tool would remove
+shared files, retained CLIs, or unrelated data, use a narrower uninstall.
+Verify app removal and check for leftover helpers, login items, and app data.
+
+Generate commands only for inspected, exact targets. Use quoted paths,
 no broad globs, and no force flags that bypass a discovered protection.
 Tool-required flags for a documented, reviewed operation are not blanket force approval.
 Moving items to Trash is reversible but does not reclaim space until emptied.
