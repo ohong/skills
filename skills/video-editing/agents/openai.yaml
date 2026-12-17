@@ -1,0 +1,4 @@
+interface:
+  display_name: "Video Editing"
+  short_description: "Edit footage with Python, OpenCV, NumPy and FFmpeg, using cleared assets"
+  default_prompt: "Use $video-editing to cut this footage into a finished video."

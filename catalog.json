@@ -134,6 +134,12 @@
       "installation": "symlink"
     },
     {
+      "name": "video-editing",
+      "path": "skills/video-editing",
+      "description": "Edit real footage into finished videos with Python, OpenCV, NumPy/SciPy and FFmpeg, no Remotion. Use for cutting montages, cutaways, color grading, animated charts, captions, music mixing and ducking, and sourcing cleared public-domain or stock assets with a licence ledger.",
+      "installation": "symlink"
+    },
+    {
       "name": "writing-clearly-and-concisely",
       "path": "skills/writing-clearly-and-concisely",
       "description": "Use for technical edits, including a single sentence in an operator procedure. Clarify actors, conditions, sequence, and terminology while preserving the mechanism.",

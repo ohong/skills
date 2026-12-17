@@ -62,6 +62,7 @@ For claude.ai, upload the matching zip from [`bundles/`](bundles/).
 | [name-it](skills/name-it/SKILL.md) | Runs a structured naming process, from exploration to validation | Naming a product, company, or brand |
 | [demo-video](skills/demo-video/SKILL.md) | Builds a narrated MP4 from browser screenshots, text-to-speech, and ffmpeg | You need a quick product walkthrough video |
 | [motion-video](skills/motion-video/SKILL.md) | Directs a film from shot planning through motion, sound, and perceptual review | Making a launch film or animated explainer |
+| [video-editing](skills/video-editing/SKILL.md) | Edits real footage with Python, OpenCV, NumPy, and FFmpeg, using cleared public-domain and stock assets | You have footage to cut into a finished video |
 | [create-mascot](skills/create-mascot/SKILL.md) | Designs an original mascot and models it as an editable 3D character in headless Blender | A project needs a mascot |
 | [property-walkthrough](skills/property-walkthrough/SKILL.md) | Reconstructs a property in Blender from plans and photos as a first-person walkthrough | You want a virtual tour of a space |
 
@@ -89,15 +90,22 @@ skills/<name>/      SKILL.md plus any scripts/, references/, assets/
 bundles/            claude.ai zips, generated from skills/
 catalog.json        what the installer links
 .claude-plugin/     Claude Code marketplace entries
-scripts/            installer, bundle builder, disk-pressure check
+scripts/            installer, consistency check, bundle builder, disk-pressure check
 docs/               decisions, papercuts, and historical audits
 resources/retired/  support files from retired skills
-private/            git-ignored personal skills (catalog.local.json)
+private/            git-ignored personal and staging skills, listed in catalog.local.json
 ```
 
 ## Maintaining
 
-To add, rename, or remove a skill, change `skills/<name>/`, `catalog.json`, and the table above together. If the skill has a plugin entry or a bundle, update `.claude-plugin/marketplace.json` too, and rebuild bundles with `uv run python scripts/skill-bundles.py --write`. Run the script without `--write` to check that every bundle matches its source.
+To add, rename, or remove a skill, change `skills/<name>/`, `catalog.json`, and the table above together. If the skill has a plugin entry or a bundle, update `.claude-plugin/marketplace.json` too, and rebuild bundles with `uv run python scripts/skill-bundles.py --write`. Before committing, run both checks:
+
+```sh
+python3 scripts/check.py           # frontmatter, catalog, README index, marketplace, links, private/
+uv run python scripts/skill-bundles.py
+```
+
+New or unfinished skills start in `private/<name>/` with an entry in `catalog.local.json`, and install with `python3 scripts/link-skills.py --include-local`. Nothing under `private/` reaches GitHub. To publish one, move it to `skills/<name>/`, add it to `catalog.json` and the index, and remove it from `catalog.local.json`.
 
 Skills belong here when they're non-engineering workflows for life, knowledge work, and productivity. Engineering workflows go in [ostack](https://github.com/ohong/ostack), and skills tied to one app stay in that app's repository. Third-party skills keep their original source and license.
 
