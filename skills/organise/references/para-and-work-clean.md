@@ -28,15 +28,11 @@ Ask in strict order of **actionability** (most actionable first):
    - Examples: finished projects, prior-year taxes, old Mac backups, dated download dumps.
    - Don't delete good reference material out of guilt — archive it. `4_Archives` should be bigger than `1_Projects`, `2_Areas`, and `3_Resources` combined.
 
-## 2. Work Clean (*mise en place*) checklist for digital cleanup
+## 2. Work Clean (*mise en place*)
 
-| Chef's Principle | Digital Workspace Application |
-|---|---|
-| **Space has intelligence** | Give every recurring input one predictable home (`1_Projects`–`4_Archives`) so your folder layout remembers and routes things for you. |
-| **Order of operations** | Audit → resolve sync conflicts → establish folder skeleton → deduplicate → move → rename → tag → verify. Never rename before deduplicating. |
-| **Background before immersive** | Kick off parallel SHA-256 hashing, batch PDF text extraction, and `mdimport` *before* spending attention on judgment calls (naming, project classification). |
-| **Placeholders for open loops** | Externalize unresolved items into `0_Inbox/` or a short "Open Loops" section in the summary — never leave half-decided files scattered on `Desktop`. |
-| **Finishing mindset** | Sweep `Desktop` and `Downloads` all the way to zero, trash emptied dump folders (`Sort later/`, `Current Files/`), verify tags, and prompt the user to review/empty Trash. |
+- **Space has intelligence.** Give every recurring input one home, and treat Desktop and Downloads as prep counters that return to empty.
+- **Open loops get a placeholder.** Put undecided items in `0_Inbox/` or list them in the report; leave none scattered.
+- **Finish.** Empty the dump folders, trash them once empty, and close every item in the report.
 
 ## 3. Fast workstation sweep heuristics (Desktop & Downloads)
 

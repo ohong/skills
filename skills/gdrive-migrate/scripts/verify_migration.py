@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Phase 3 independent verifier: reconciles Google Drive (--max 0) against plan.json and ledger.jsonl."""
+"""Independent verifier: reconciles Google Drive against plan.json and ledger.jsonl."""
 import argparse
 import concurrent.futures
 import json
@@ -90,6 +90,8 @@ def verify(state_dir: Path) -> dict:
     drive_files: List[dict] = []
     duplicate_names: List[str] = []
     top_folders = [it for it in top_items if it.get("mimeType") == "application/vnd.google-apps.folder"]
+    top_names = [nfc(it.get("name", "")) for it in top_items]
+    duplicate_names.extend(sorted({n for n in top_names if top_names.count(n) > 1}))
     for it in top_items:
         if it.get("mimeType") != "application/vnd.google-apps.folder":
             drive_files.append({
@@ -114,6 +116,7 @@ def verify(state_dir: Path) -> dict:
     missing_drive_ids = []
     size_mismatches = []
     md5_mismatches = []
+    md5_unverified = []
     trashed_items = []
 
     # Verify every uploaded ledger item against live Drive state
@@ -127,12 +130,15 @@ def verify(state_dir: Path) -> dict:
             trashed_items.append(df)
         if df["size"] != r.get("size_bytes"):
             size_mismatches.append({"drive_path": r["drive_path"], "local_bytes": r.get("size_bytes"), "drive_bytes": df["size"]})
-        if df.get("md5") and r.get("local_md5") and df["md5"] != r["local_md5"]:
+        if not df.get("md5") or not r.get("local_md5"):
+            md5_unverified.append(r["drive_path"])
+        elif df["md5"] != r["local_md5"]:
             md5_mismatches.append({"drive_path": r["drive_path"], "local_md5": r["local_md5"], "drive_md5": df["md5"]})
 
-    # Reconcile independently against plan.json expected_items if present
+    # Reconcile against the approved plan, which the uploader did not write
     missing_from_plan = []
-    for exp in plan.get("expected_items", []):
+    expected_items = plan.get("expected_items", [])
+    for exp in expected_items:
         ep = nfc(exp["drive_path"])
         if ep not in drive_by_path:
             missing_from_plan.append(exp)
@@ -150,6 +156,8 @@ def verify(state_dir: Path) -> dict:
         and len(missing_from_plan) == 0
         and len(size_mismatches) == 0
         and len(md5_mismatches) == 0
+        and len(md5_unverified) == 0
+        and len(expected_items) > 0
         and len(trashed_items) == 0
         and len(duplicate_names) == 0
         and len(live_drifts) == 0
@@ -169,6 +177,8 @@ def verify(state_dir: Path) -> dict:
         "missing_from_plan": missing_from_plan,
         "size_mismatches": size_mismatches,
         "md5_mismatches": md5_mismatches,
+        "md5_unverified": md5_unverified,
+        "plan_items_checked": len(expected_items),
         "trashed_items": trashed_items,
         "duplicate_names": duplicate_names,
         "live_drifts": live_drifts,
@@ -179,7 +189,7 @@ def verify(state_dir: Path) -> dict:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Independent Phase 3 verification for gdrive-migrate.")
+    parser = argparse.ArgumentParser(description="Independent verification for gdrive-migrate.")
     parser.add_argument("state_dir", type=Path, help="Path to ~/.local/state/gdrive-migrate/<migration_id>")
     args = parser.parse_args()
     res = verify(args.state_dir.expanduser().resolve())

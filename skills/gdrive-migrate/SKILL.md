@@ -1,107 +1,40 @@
 ---
 name: gdrive-migrate
-description: >-
-  Safely migrate any scope of local user data—from a single folder to an external
-  backup volume or an entire local disk—to Google Drive using the gdrive CLI so the
-  local copy can be moved to Trash or deleted with full confidence. Handles smart
-  user-data-only triage (skipping apps, system files, and rebuildable bloat),
-  rate-limit-safe parallelization via subagents or /swarm, crash-safe atomic
-  checkpointing and reboot resumption, independent byte/checksum verification, and
-  optional user-approved Move to Trash. Use when the user invokes $gdrive-migrate
-  or asks to migrate, archive, or offload local folders, backup volumes, or a whole
-  Mac to Google Drive before deleting or factory-restoring.
+description: Copy local files to Google Drive with the gdrive CLI, prove the copy, and only then offer to trash the local originals. Use to migrate, archive, or offload a folder, an external or backup volume, or a whole Mac before deleting or erasing it.
 ---
 
-# `gdrive-migrate` — Safe, Resumable, Parallel Local-to-Google-Drive Migration
+# gdrive-migrate
 
-Migrate any local target (a single folder, multiple directories, a Time Machine/external volume, or an entire live Mac) into Google Drive via the `gdrive` CLI while preserving the user's exact directory structure, preventing irreversible data loss, surviving power cuts/reboots without restarting, and offering safe Move-to-Trash only after independent verification passes.
+Copy a local target to Google Drive, prove the copy, and report what is safe to remove. Removing local files is a separate step that needs a passed verification and the user's explicit yes.
 
-## Core Invariants
+Read the `gdrive` skill first for its commands and write permission, and confirm with `gdrive <namespace> <command> --help` anything this run depends on. The helpers in `scripts/` handle state, resume, retries and the limit on concurrent `gdrive` calls; run each with `--help` for its options.
 
-1. **Strictly Read-Only Source Until Verified Phase 4:** NEVER delete, modify, or move any source file during Phases 1–3. Only touch local data in Phase 4 after 100% Phase 3 verification AND explicit user approval.
-2. **Use `gdrive` CLI Exclusively:** Read the `gdrive` skill first. Use bare `gdrive readonly ...` and `gdrive mutate ...` only (request `gdrive.write({"id":"*"})` once upfront if sandbox-gated). Always pass `--json` to `gdrive mutate upload` and `--max 0 --json` to `gdrive readonly ls` (omitting `--max 0` silently truncates listings!).
-3. **Preserve Exact File Structure:** Discover the target's actual directory layout dynamically—never assume or reorganize folders. Mirror paths 1:1 under `Archive - <TARGET_NAME> (<YYYY-MM-DD>)`, reserving only `_SYSTEM_AND_REBUILD/` (optional non-target configs/package lists) and `_MIGRATION_METADATA/` (manifests, symlink map, audit logs). Name dense-folder archives `<ExactFolderName>.zip`/`.tar`/`.tar.gz` in-place inside their exact parent folder alongside a `<ExactFolderName>_MANIFEST.md` (`<1 MB` per file) so future agents can locate anything via `gdrive readonly search --content-contains`.
-4. **Crash-Safe Atomic Persistence (Never in `/tmp`):** Store all persistent migration state under `~/.local/state/gdrive-migrate/<migration_id>/` (deterministic from target canonical path so re-running after a reboot auto-detects and resumes). Write JSON state files atomically (`tmp` + `fsync` + `os.replace`) and append completed uploads to `fsync`'d `ledger.jsonl`. See [references/crash_recovery_and_trash.md](./references/crash_recovery_and_trash.md).
-5. **Global Rate-Limit & `/tmp` Guards:** Enforce `<=6` simultaneous in-flight `gdrive` CLI calls globally via `fcntl.flock` slot pool, minute-boundary retry backoff (`15s–90s` full jitter, up to 12 attempts for `403 defaultPerMinutePerProject` / `429`), and an `fcntl.flock` `/tmp` disk-reservation ledger (`>=45 GiB` or `>=20%` free headroom, max 2 heavy `>2 GB` archive builds at once).
+When the target is a home folder, a system volume or a whole Mac, read [references/whole-mac.md](references/whole-mac.md) before scanning.
 
----
+## Rules
 
-## Step 0: Check for Interrupted Migration (Auto-Resume) & Preflight
+1. Leave the source unchanged until step 6. Write local state only under `~/.local/state/gdrive-migrate/`, and scratch archives only under `/tmp/gdrive-migrate-<id>/`.
+2. On Drive, create items only inside this migration's root folder, tracked by its ID. Leave everything else on the user's Drive alone.
+3. Keep by default. Skip only what a reinstall or rebuild recreates exactly, and record the reason. When unsure, keep it or ask.
+4. An unreadable path is unresolved, not empty. Record every permission error and carry it into the report.
+5. Read no cloud-only placeholder. The scripts check the `SF_DATALESS` flag before reading a file; `tar`, `git` and hashing tools do not, so check `is_dataless` in the library before running anything else on a path.
+6. Store symlinks as links and record their targets.
+7. Keep secrets out of plain uploads, logs, manifests and messages; list sensitive files by path only. The user decides per group: an encrypted disk image they create themselves, an offline transfer, or stay local.
+8. Mirror the source's folder structure and names. Reorganising is out of scope.
 
-1. Compute the deterministic `migration_id` for the target path using [scripts/gdrive_migrate_lib.py](./scripts/gdrive_migrate_lib.py) (`--init` or `--status`).
-2. **If `~/.local/state/gdrive-migrate/<migration_id>/state.json` already exists and `phase != "completed"`:**
-   - Do **NOT** restart from scratch!
-   - Clean any orphaned partial temp files in `/tmp/gdrive-migrate-<migration_id>/` and clear stale `/tmp` reservation locks.
-   - Read `state.json`, `plan.json`, `folders.json`, and `ledger.jsonl` (ignoring any truncated trailing JSONL line from a power cut).
-   - Tell the user you detected an interrupted migration (showing completed vs. remaining counts/bytes) and resume directly at the active phase (reconciling any in-flight Drive folders via `gdrive readonly ls --max 0 --json` so files uploaded right before a crash are adopted rather than duplicated).
-3. **Fresh Preflight:**
-   - Check `gdrive --version`, `gdrive readonly quota`, `df -h /` (and `/tmp`), and inspect the target root (`ls -la`, plus `diskutil apfs list` / `tmutil listbackups` if external/Time Machine volume).
-   - **Live-Mac TCC Probe** (when target includes `~/` or `~/Library`): test read access on `~/Library/{Messages,Mail,Safari,Containers}`. If `EPERM`, stop and ask the user to grant Full Disk Access before continuing.
+## Steps
 
----
+1. **Resume or start.** Run `scripts/gdrive_migrate_lib.py <target>`. If it reports an unfinished migration, tell the user what is done and what remains, then continue from that phase; the uploader skips finished items and adopts files that reached Drive just before a crash. Otherwise check `gdrive readonly quota` and local free space.
+2. **Scan.** Run `scripts/scan_source.py <target> --out <state_dir>/scan.json`. It reports size per top-level folder, repositories with local-only work, sensitive paths, cloud-only placeholders and unreadable paths. Mark each folder keep, skip (with reason) or sensitive, going deeper where a folder mixes them.
+   Done when every folder under the target has one mark and every unreadable path is listed.
+3. **Plan and approve.** Choose packaging:
+   - Upload documents and large media as raw files, so Drive can search and preview them.
+   - Make one `.tar.gz` per unit that only works whole (a git repository with its `.git`, an app bundle, a document package) and per folder with too many small files to upload one by one. Name it `<ExactFolderName>.tar.gz` and put it where the folder sits. Keep unrelated folders in separate archives.
+   - Beside each archive, plan a `<ExactFolderName>_MANIFEST.txt` listing its original path and members.
 
-## Phase 1: Parallel Read-Only Discovery & Approval Gate
-
-Consult [references/triage_and_live_mac.md](./references/triage_and_live_mac.md) for full triage rules.
-
-1. **Choose Parallelism by Scope:**
-   - **Small** (`<500 MB` & `<100` files): run [scripts/scan_source.py](./scripts/scan_source.py) directly (1 pass).
-   - **Medium** (`0.5–15 GB` or `100–2,000` files): fan out 2–4 parallel workers (use `/swarm` Hydrogen workers if the user invoked `/swarm`; otherwise use `invoke_subagent`).
-   - **Large** (`>15 GB`, `>2,000` files, backup volume, or full disk): fan out **5–8 parallel workers** dynamically partitioned across the target's actual top-level directories, git repos, cloud-sync folders, dotfiles/AI configs, and `~/Library` / non-home dirs.
-2. **Mandatory Safety Checks During Scan:**
-   - **Immediate safe pruning** of OS/app/cache bloat (never descend into `Caches`, `Logs`, Electron caches, or manifest-adjacent `node_modules`/`.venv`/`build`/`dist`/`target`).
-   - **Context-aware dev pruning ONLY:** only skip `build`/`dist`/`target`/`env`/`node_modules`/`.venv` when adjacent to a project manifest (`package.json`, `Cargo.toml`, `pyproject.toml`, `pom.xml`, `.git`, etc.).
-   - **NEVER blind-prune** `~/Library/Containers`, `/opt/homebrew/var`, `/usr/local/var`, `/private/var/at/tabs`, or Docker/VM volumes.
-   - **`SF_DATALESS` Guard (`st_flags & 0x40000000`):** check before opening any file so cloud-evicted placeholders are cataloged without triggering kernel hydration onto the local SSD.
-   - **Git Deep Audit:** run read-only `git -c safe.directory='*' --no-optional-locks` checking `status --ignored --porcelain`, `stash list`, and `for-each-ref` across ALL local branches/tags before calling any repo clean.
-   - **Sensitive Local-Only Gate:** inventory filenames only (never secret contents) for `Keychains`, `.ssh`, `.gnupg`, `.aws`, `.kube`, `.netrc`, crypto wallets, password vaults, and `.env*`—require explicit user choice (encrypted archive vs. keep local vs. skip).
-3. **Packaging Rules (Speed + Agent Findability):**
-   - **Raw folder trees:** only for subtrees with `<=25–30` files AND keeping total raw files across the migration `<=1,500–2,000` (prioritizing searchable personal docs/PDFs/notes and large streamable media).
-   - **`<ExactFolderName>.zip` + `_MANIFEST.md`** (in-place, Drive-previewable): dense folders exceeding the raw threshold.
-   - **`<ExactFolderName>.tar` + `_MANIFEST.md`** (in-place, `followlinks=False`): already-compressed macOS bundles (`*.imovielibrary`, Lightroom Smart Previews) and `~/Library/Messages` (snapshot active SQLite DBs via `sqlite3 "file:<db>?mode=ro" ".backup '...'"`).
-   - **`<ExactFolderName>.tar.gz` + `_MANIFEST.md`** (in-place): clean code/repos (preserving `.git`, branches, stashes, and valuable `.gitignored` data) and non-sensitive dotfiles/configs.
-4. **Stop & Get User Approval:** Present the Keep vs. Skip manifest (sizes, file counts, packaging format, sensitive items, unpushed git work, unsynced cloud files) and wait for explicit approval before Phase 2. Save the approved plan atomically to `~/.local/state/gdrive-migrate/<migration_id>/plan.json`.
-
----
-
-## Phase 2: Rate-Limit-Safe, Atomic Parallel Upload
-
-1. **Coordinator Pre-Setup (Single-Threaded):**
-   - Create `Archive - <TARGET_NAME> (<YYYY-MM-DD>)`, `_MIGRATION_METADATA`, and **ALL shared parent and shard-boundary Drive folders single-threaded** via `gdrive_migrate_lib.py`, persisting `folders.json` atomically so parallel workers can never race to create duplicate Drive folders.
-2. **Balanced Sharding:**
-   - Partition approved work across parallel workers balanced by **BOTH API call count AND byte volume** (split large multi-hundred-file directories by natural child subfolders, passing pre-created `parent_id`s).
-3. **Atomic Execution via [scripts/gdrive_migrate_lib.py](./scripts/gdrive_migrate_lib.py):**
-   - Acquire global `fcntl.flock` slot (`<=6` concurrent `gdrive` CLI calls across all workers).
-   - Before building any archive in `/tmp/gdrive-migrate-<migration_id>/<worker>/`, acquire the `fcntl.flock` `/tmp` disk-budget reservation (`>=45 GiB` or `>=20%` free, max 2 heavy `>2 GB` builds at once).
-   - Build archive (`followlinks=False`, skip sockets/FIFOs/`SF_DATALESS`), verify (`tar -tf`/`unzip -t`), compute `local_md5`, reconcile member count against source, generate `<ExactFolderName>_MANIFEST.md` (`<1 MB` per part), upload archive + manifest with `--json`, `fsync` into `ledger.jsonl`, then immediately unlink `/tmp` archive and release reservation.
-   - For raw files, check pre/post `lstat` (mtime + size) to catch live-file drift during upload, compute `local_md5`, upload with `--json`, and `fsync` into `ledger.jsonl`.
-4. **Upload Metadata:** Once all shards finish, upload `_ARCHIVE_INDEX.md` at the Drive archive root and upload `plan.json`, `ledger.jsonl`, and `_SYMLINKS.md` into `_MIGRATION_METADATA/`.
-
----
-
-## Phase 3: Independent Parallel Verification
-
-Run [scripts/verify_migration.py](./scripts/verify_migration.py) (parallelized across top-level Drive folders via workers for large migrations):
-
-1. Reconcile Google Drive (`gdrive readonly ls --max 0 --json` & `gdrive readonly info --json`) **independently against the approved Phase 1 manifest (`plan.json`)**—not circularly against `ledger.jsonl` alone.
-2. Assert for **100% of approved raw files and archives**:
-   - Present in Drive and `trashed == false`
-   - `drive_size == local_size` and (when returned by Drive) `drive_md5 == local_md5`
-   - Zero duplicate sibling names in every Drive folder
-   - Archive `member_count` matches expected source count; round-trip download + test-extract critical config/DB archives on full-disk migrations
-   - Zero unresolved errors, zero mid-upload live-file drift, zero leftover `/tmp/gdrive-migrate-*` files
-3. Present a concise verified report (Drive root link/ID, per-folder counts & bytes, archive IDs, intentionally skipped items, any unreadable/symlink/dataless/0-byte items, and explicit **SAFE / NOT SAFE** verdict).
-
----
-
-## Phase 4: Ask Before Moving Local Copies to Trash
-
-> [!CAUTION]
-> **NEVER move to Trash or delete anything locally if Phase 3 had ANY missing file, size/MD5 mismatch, or unresolved error—or without explicit user confirmation.**
-
-1. Only after **100% Phase 3 verification PASS**, ask the user clearly:
-   - Summarize the exact local paths and bytes eligible to be moved to Trash (explicitly distinguishing **verified migrated items** vs. **un-migrated items that were skipped** so you NEVER accidentally trash a parent folder containing sensitive local-only files the user chose to keep local!).
-   - Ask: *"All files are verified in Google Drive. Would you like me to move the migrated local copies to the Trash?"* (For an external APFS backup volume, ask if they want to delete the APFS volume by exact UUID instead; for a full-Mac factory wipe, present the Pre-Factory-Restore Checklist instead of trashing `~/`.)
-2. **If and only if the user agrees:**
-   - First run [scripts/move_to_trash.py](./scripts/move_to_trash.py) in `--dry-run` mode to verify the exact list of paths against `plan.json` + `verification.json` (refuses to trash anything not verified!).
-   - Execute `move_to_trash.py --execute`, which safely moves each verified item to the OS Trash (macOS Finder / collision-safe `~/.Trash` fallback—NEVER `rm -rf`), appends every trashed path atomically to `trash_log.jsonl`, marks `state.json` as `"completed"`, and reports exact space freed / ready to empty from Trash.
+   Write `plan.json` to the state directory with `expected_items` (one `{drive_path, size_bytes}` per raw file, one `{drive_path}` per archive and manifest) and `trashable_verified_paths` (the local paths the plan fully covers). Show the user total size against free Drive space, what is skipped and why, what is sensitive, and anything unreadable. Upload nothing until they approve.
+4. **Upload.** Create the root `Archive - <target name> (<date>)` and record its ID in `state.json` as `drive_root_id`. Drive every upload through `ResumableDriveUploader` in `scripts/gdrive_migrate_lib.py`, and build archives with its `build_tar`, which checks each archive against its file list. Pass an archive's source paths to `upload_file` as `extra={"source_paths": [...]}`. Delete a scratch archive only after its upload is recorded. For a large target, run the uploader as one detached process; several agents add nothing, because bandwidth and Drive's limits set the speed. If uploads keep failing on a rate or daily limit, stop and rerun later: finished items are skipped.
+   Done when the ledger has no `error` entries and every plan item is recorded.
+5. **Verify.** Run `scripts/verify_migration.py <state_dir>`, ideally from a worker that did not upload. It passes only when every plan item is on Drive with matching size and md5, nothing is trashed or duplicated, and no source file changed during upload. Then download one raw file and one archive of each kind, extract, and compare with the source. Upload `plan.json`, the ledger and a short restore note into `_MIGRATION_METADATA/`.
+   Report NOT SAFE unless the script passes and every restore test matches. List what you verified, what you could not, and what was skipped.
+6. **Trash, only if asked.** After a passed verification, list the exact local paths that are verified and those that stayed local, and ask whether to move the verified ones to Trash. On a yes, run `scripts/move_to_trash.py <state_dir>` as a dry run, show the list, then run it with `--execute`. It refuses without a passed verification and moves items to the Trash, never deletes them. For a whole Mac, give the pre-erase checklist from the reference instead.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Phase 4 safe Move-to-Trash helper: refuses unverified migrations, defaults to --dry-run, never uses rm -rf."""
+"""Move-to-Trash helper: refuses unverified migrations, defaults to --dry-run, never uses rm -rf."""
 import argparse
 import json
 import os
@@ -74,10 +74,10 @@ def main():
     sdir = args.state_dir.expanduser().resolve()
     ver_file = sdir / "verification.json"
     if not ver_file.is_file():
-        raise SystemExit("REFUSED: verification.json not found. Run Phase 3 verification first.")
+        raise SystemExit("REFUSED: verification.json not found. Run verify_migration.py first.")
     ver = json.loads(ver_file.read_text())
     if not ver.get("all_passed"):
-        raise SystemExit("REFUSED: Phase 3 verification did NOT pass (all_passed != true). Resolve issues first.")
+        raise SystemExit("REFUSED: Verification did not pass (all_passed != true). Resolve issues first.")
 
     verified_set = collect_verified_paths(sdir)
     requested: List[Path] = [Path(os.path.realpath(os.path.expanduser(p))) for p in args.path]

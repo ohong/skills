@@ -10,13 +10,16 @@ import os
 import random
 import re
 import shutil
+import sqlite3
 import stat
 import subprocess
 import sys
+import tarfile
 import threading
 import time
 import unicodedata
 from pathlib import Path
+from urllib.parse import quote
 from typing import Callable, Dict, List, Optional, Tuple
 
 SF_DATALESS = 0x40000000  # macOS APFS cloud-evicted placeholder flag
@@ -106,30 +109,74 @@ def load_and_sanitize_jsonl(path: Path) -> List[dict]:
     return records
 
 
-def file_md5(path: str, chunk_size: int = 4 * 1024 * 1024) -> str:
-    h = hashlib.md5()
+def file_hash(path: str, algorithm: str = "md5", chunk_size: int = 4 * 1024 * 1024) -> str:
+    h = hashlib.new(algorithm)
     with open(path, "rb") as f:
-        while True:
-            buf = f.read(chunk_size)
-            if not buf:
-                break
+        for buf in iter(lambda: f.read(chunk_size), b""):
             h.update(buf)
     return h.hexdigest()
 
 
+def file_md5(path: str) -> str:
+    return file_hash(path, "md5")
+
+
 def snapshot_sqlite_ro(src_db: str, dst_db: str) -> None:
-    """Safely snapshot a live SQLite DB (handling -wal/-shm) using sqlite3 .backup."""
+    """Snapshot a live SQLite DB with the backup API and check the copy's integrity."""
     os.makedirs(os.path.dirname(dst_db), exist_ok=True)
-    uri = f"file:{src_db}?mode=ro"
-    proc = subprocess.run(
-        ["sqlite3", uri, f".backup '{dst_db}'"],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-        timeout=600,
-    )
-    if proc.returncode != 0:
-        raise RuntimeError(f"sqlite3 backup failed for {src_db}: {proc.stderr.strip()}")
+    src = sqlite3.connect(f"file:{quote(src_db)}?mode=ro", uri=True, timeout=60)
+    try:
+        dst = sqlite3.connect(dst_db)
+        try:
+            src.backup(dst)
+            result = dst.execute("PRAGMA integrity_check").fetchone()[0]
+        finally:
+            dst.close()
+    finally:
+        src.close()
+    if result != "ok":
+        raise RuntimeError(f"integrity_check failed for snapshot of {src_db}: {result}")
+
+
+def build_tar(root: str, rel_paths: List[str], dst: str, gzip: bool = True) -> List[dict]:
+    """Archive exactly rel_paths (relative to root) and check the result against that list.
+
+    Symlinks are stored as links; dataless placeholders, sockets, FIFOs and devices raise.
+    Returns one row per member: path, type, size, and sha256 for regular files.
+    """
+    rows = []
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    with tarfile.open(dst, "w:gz" if gzip else "w", format=tarfile.PAX_FORMAT, dereference=False) as tar:
+        for rel in rel_paths:
+            full = os.path.join(root, rel)
+            st = os.lstat(full)
+            if is_dataless(st):
+                raise RuntimeError(f"refusing to read cloud-only placeholder: {full}")
+            if stat.S_ISLNK(st.st_mode):
+                rows.append({"path": rel, "type": "symlink", "target": os.readlink(full)})
+            elif stat.S_ISDIR(st.st_mode):
+                rows.append({"path": rel, "type": "dir"})
+            elif stat.S_ISREG(st.st_mode):
+                rows.append({"path": rel, "type": "file", "size": st.st_size, "sha256": file_hash(full, "sha256")})
+            else:
+                raise RuntimeError(f"unsupported file type: {full}")
+            tar.add(full, arcname=rel, recursive=False)
+    with tarfile.open(dst) as tar:
+        members = {m.name: m for m in tar.getmembers()}
+        for row in rows:
+            member = members.pop(row["path"], None)
+            if member is None:
+                raise RuntimeError(f"{dst}: missing member {row['path']}")
+            if row["type"] == "file":
+                digest = hashlib.sha256()
+                with tar.extractfile(member) as f:
+                    for buf in iter(lambda: f.read(4 * 1024 * 1024), b""):
+                        digest.update(buf)
+                if digest.hexdigest() != row["sha256"]:
+                    raise RuntimeError(f"{dst}: {row['path']} changed while it was archived")
+        if members:
+            raise RuntimeError(f"{dst}: unexpected members {sorted(members)[:5]}")
+    return rows
 
 
 @contextlib.contextmanager
@@ -264,8 +311,8 @@ def run_gdrive_retry(
                 last_rc, last_out, last_err = -1, "", f"Exception: {e}"
 
         combined = f"{last_err}\n{last_out}"
-        # Fail fast on non-retryable auth/not-found errors
-        if "Error 404:" in combined or "Error 401:" in combined or "violates the current security policy" in combined:
+        # Fail fast on errors a retry cannot fix
+        if any(tok in combined for tok in ("Error 404:", "Error 401:", "violates the current security policy", "storageQuotaExceeded")):
             break
         if any(tok in combined for tok in ("rateLimitExceeded", "RATE_LIMIT_EXCEEDED", "defaultPerMinutePerProject", "Error 429", "userRateLimitExceeded")):
             sleep_s = min(90.0, 15.0 + attempt * 7.5 + random.uniform(1.0, 8.0))
@@ -284,7 +331,7 @@ class ResumableDriveUploader:
         self.max_slots = max_slots
         self._log_lock = threading.Lock()
         self._folder_lock = threading.Lock()
-        self._children_cache: Dict[str, Dict[str, Tuple[str, str, Optional[int]]]] = {}
+        self._children_cache: Dict[str, Dict[str, Tuple[str, str, Optional[int], str]]] = {}
         self._completed: Dict[str, dict] = {}
         for rec in load_and_sanitize_jsonl(self.ledger_path):
             if rec.get("status") in ("uploaded", "adopted_existing"):
@@ -292,7 +339,7 @@ class ResumableDriveUploader:
                 if dp:
                     self._completed[nfc(dp)] = rec
 
-    def _load_children_locked(self, parent_id: str) -> Dict[str, Tuple[str, str, Optional[int]]]:
+    def _load_children_locked(self, parent_id: str) -> Dict[str, Tuple[str, str, Optional[int], str]]:
         if parent_id in self._children_cache:
             return self._children_cache[parent_id]
         rc, out, _ = run_gdrive_retry(
@@ -302,7 +349,7 @@ class ResumableDriveUploader:
             timeout=180,
             max_slots=self.max_slots,
         )
-        mapping: Dict[str, Tuple[str, str, Optional[int]]] = {}
+        mapping: Dict[str, Tuple[str, str, Optional[int], str]] = {}
         if rc == 0 and out.strip():
             try:
                 items = json.loads(out)
@@ -313,7 +360,7 @@ class ResumableDriveUploader:
                         mime = it.get("mimeType", "")
                         sz = int(it["size"]) if it.get("size") is not None else None
                         if name and fid:
-                            mapping[nfc(name)] = (fid, mime, sz)
+                            mapping[nfc(name)] = (fid, mime, sz, it.get("md5Checksum", ""))
             except Exception:
                 pass
         self._children_cache[parent_id] = mapping
@@ -342,7 +389,7 @@ class ResumableDriveUploader:
                     fid = children[norm][0]
             if not fid:
                 raise RuntimeError(f"mkdir succeeded but no ID parsed for {norm}: {out!r}")
-            children[norm] = (fid, "application/vnd.google-apps.folder", None)
+            children[norm] = (fid, "application/vnd.google-apps.folder", None, "")
             self._children_cache[fid] = {}
             return fid
 
@@ -399,29 +446,27 @@ class ResumableDriveUploader:
             children = self._load_children_locked(parent_id)
             existing = children.get(name)
 
-        if existing and existing[1] != "application/vnd.google-apps.folder":
-            existing_sz = existing[2]
-            if existing_sz is None or existing_sz == size_bytes:
-                md5 = file_md5(abs_path)
-                rec = {
-                    "local_path": abs_path,
-                    "drive_path": norm_dp,
-                    "parent_id": parent_id,
-                    "kind": kind,
-                    "size_bytes": size_bytes,
-                    "local_md5": md5,
-                    "mtime_ns": st1.st_mtime_ns,
-                    "drive_id": existing[0],
-                    "status": "adopted_existing",
-                    "is_zero_byte": size_bytes == 0,
-                }
-                if extra:
-                    rec.update(extra)
-                append_jsonl_fsync(self.ledger_path, rec, self._log_lock)
-                self._completed[norm_dp] = rec
-                return rec
-
         md5 = file_md5(abs_path)
+        # Adopt a file that finished uploading just before a crash: same size, and same md5 when Drive reports one
+        if existing and existing[2] == size_bytes and existing[3] in ("", md5):
+            rec = {
+                "local_path": abs_path,
+                "drive_path": norm_dp,
+                "parent_id": parent_id,
+                "kind": kind,
+                "size_bytes": size_bytes,
+                "local_md5": md5,
+                "mtime_ns": st1.st_mtime_ns,
+                "drive_id": existing[0],
+                "status": "adopted_existing",
+                "is_zero_byte": size_bytes == 0,
+            }
+            if extra:
+                rec.update(extra)
+            append_jsonl_fsync(self.ledger_path, rec, self._log_lock)
+            self._completed[norm_dp] = rec
+            return rec
+
         rc, out, err = run_gdrive_retry(
             ["mutate", "upload", abs_path, "--parent", parent_id, "--json"],
             self.state_dir,
@@ -465,7 +510,7 @@ class ResumableDriveUploader:
 
         if fid:
             with self._folder_lock:
-                self._children_cache.setdefault(parent_id, {})[name] = (fid, "application/octet-stream", size_bytes)
+                self._children_cache.setdefault(parent_id, {})[name] = (fid, "application/octet-stream", size_bytes, md5)
 
         rec = {
             "local_path": abs_path,

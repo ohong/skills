@@ -8,6 +8,8 @@
 - Added the `video-editing` skill for editing real footage with Python, OpenCV, and FFmpeg.
 - Added `scripts/check.py`, which checks that skill frontmatter, `catalog.json`, the README index, marketplace paths, and relative links agree, and that nothing under `private/` is tracked. Added `AGENTS.md`.
 - Removed personal absolute paths from the motion-video reference library and study files. `private/` is now documented as the staging area for unfinished skills.
+- Rewrote `gdrive-migrate` around keep-by-default triage and checkable steps, and moved whole-Mac guidance into one reference. The uploader now adopts an existing Drive file only when size matches and md5 does not disagree, `build_tar` checks each archive against its file list, SQLite snapshots use the backup API with an integrity check, and verification fails when md5 is missing or the plan lists no expected items.
+- Shortened `organise` to rules and steps, with naming, tag, and cloud-path conventions moved to its references. Reordered `spring-cleaning` so unattended checks come last, and removed a personal path from `disk-cleanup`.
 
 ## 2026-12-11
 

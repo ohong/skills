@@ -1,16 +1,20 @@
 # Organise Recipes
 
-Reusable snippets for executing `$organise` safely across macOS, Linux, and cloud drives.
+Snippets and conventions for the organise skill.
 
-## 1. Dataless-safe detection (macOS APFS / iCloud / CloudStorage)
+## 1. Detect cloud-only placeholders before reading
 
-Check whether a file is cloud-only before reading it so `open()` never triggers surprise downloads:
+On macOS, a cloud-only file carries the `SF_DATALESS` flag; opening it downloads it. Treat `.icloud`, `.gdoc`, `.gsheet` and `.gslides` files as pointers too.
 
 ```python
 import os, stat
 
+SF_DATALESS = 0x40000000
+
 def is_dataless(path: str) -> bool:
     st = os.lstat(path)
+    if getattr(st, "st_flags", 0) & SF_DATALESS:
+        return True
     return stat.S_ISREG(st.st_mode) and st.st_size > 0 and st.st_blocks == 0
 ```
 
@@ -119,3 +123,22 @@ SKIP_EXTS = (
     ".pages", ".key", ".numbers",
 )
 ```
+
+## 6. Naming patterns
+
+- Dated records such as receipts, invoices and lab reports: `YYYY-MM-DD_<Vendor-or-Type>_<Key-Detail>.ext`
+- Monthly statements: `YYYY-MM_<Account>-Statement.ext`
+- Papers and reports: `YYYY-MM_<Short-Title>_<Source-or-ID>.ext`
+- Books and saved articles: `<Author>_<Short-Title>.ext`
+
+On Linux, read PDF text with `pdftotext` or `pypdf` in place of the PDFKit recipe.
+
+## 7. Tag scheme
+
+Use one colour per category and plain keyword tags beneath it. A workable default: Finance green, Health and Security red, Travel and Media purple, Papers and Career blue, Writing and Notes yellow, Projects and Books orange, Archive and Screenshots gray. Keyword examples: `Statement`, `Receipt`, `Tax`, `Resume`, `Medical`. Run `mdimport` on tagged folders so Spotlight picks the tags up.
+
+## 8. Where cloud drives live on macOS
+
+- iCloud Drive: `~/Library/Mobile Documents/com~apple~CloudDocs`. `Desktop` and `Documents` may be links into it; leave sibling app containers alone.
+- Google Drive, Dropbox, OneDrive: `~/Library/CloudStorage/<Provider>-*`, or `~/Dropbox`.
+- After renaming a folder in iCloud Drive, check for an empty `<name> 3` stub left by a sync race and trash it.

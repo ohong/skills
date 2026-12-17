@@ -16,7 +16,7 @@
     {
       "name": "disk-cleanup",
       "path": "skills/disk-cleanup",
-      "description": "Audit project or machine storage for agent leftovers and clean up approved items with guarded deletion and recoverable quarantine.",
+      "description": "Audit a named project for regenerable caches and agent leftovers, delete approved caches, move uncertain scratch to macOS Trash, and report disk space freed.",
       "installation": "symlink"
     },
     {
@@ -46,7 +46,7 @@
     {
       "name": "gdrive-migrate",
       "path": "skills/gdrive-migrate",
-      "description": "Safely migrate local user data (from a single folder to an external backup volume or full local disk) to Google Drive via gdrive CLI with smart user-data-only triage, rate-limit-safe parallelization, crash-safe atomic checkpointing and reboot resumption, independent verification, and user-approved Move to Trash.",
+      "description": "Copy local files to Google Drive with the gdrive CLI, prove the copy, and only then offer to trash the local originals. Use to migrate, archive, or offload a folder, an external or backup volume, or a whole Mac before deleting or erasing it.",
       "installation": "symlink"
     },
     {
@@ -70,7 +70,7 @@
     {
       "name": "organise",
       "path": "skills/organise",
-      "description": "Audit, declutter, deduplicate, reorganize (using PARA and Work Clean / mise en place principles), rename vague files, and tag any local folder, home directory, external drive, or cloud drive for keyword search.",
+      "description": "Declutter, deduplicate, reorganise, rename and tag a folder, home directory, external drive or cloud drive so everything is easy to find by search. Use to organise or tidy files, clean up Desktop or Downloads, remove duplicates or empty folders, or rename cryptic filenames.",
       "installation": "symlink"
     },
     {
