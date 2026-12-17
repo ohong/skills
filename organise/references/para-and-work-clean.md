@@ -51,3 +51,11 @@ When sweeping `Desktop`, `Downloads`, or a weekly review inbox:
   - Files currently being recorded, rendered, or edited (very recent `mtime` or open file handles)
 - **Cross-platform consistency:**
   - Mirror the same `1_Projects` / `2_Areas` / `3_Resources` / `4_Archives` top-level structure across local disk, iCloud Drive, Google Drive, Dropbox, OneDrive, and external drives so you never have to translate mental models between devices.
+
+## 4. Sources
+
+- Tiago Forte — [The PARA Method: The Simple System for Organizing Your Digital Life in Seconds](https://fortelabs.com/blog/para/)
+- Tiago Forte — [Organize Your ENTIRE Digital Life in Seconds (The PARA Method)](https://www.youtube.com/watch?v=T6Mfl1OywM8)
+- Tiago Forte — [How I Tidy Up My Digital Workspace](https://www.youtube.com/watch?v=BJI6XUISQJI)
+- Tiago Forte (on Dan Charnas' *Work Clean*) — [Work Clean: The Surprisingly Simple Way to Get More Done](https://www.youtube.com/watch?v=Wbznh-bPoEg)
+- Dan Charnas — *Work Clean: The life-changing power of mise-en-place to organize your life, work, and mind* (2016)
