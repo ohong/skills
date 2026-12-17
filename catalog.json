@@ -46,7 +46,7 @@
     {
       "name": "gdrive-migrate",
       "path": "skills/gdrive-migrate",
-      "description": "Copy local files to Google Drive with the gdrive CLI, prove the copy, and only then offer to trash the local originals. Use to migrate, archive, or offload a folder, an external or backup volume, or a whole Mac before deleting or erasing it.",
+      "description": "Copy local files to Google Drive with the gdrive CLI, prove the copy, and only then offer to trash the local originals. Encodes saved fast-path defaults (skip iCloud/Photos/Messages/Notes/app data/Trash/sensitive files, auto-push dirty remote git repos to an archive branch, keep local-only repos and personal files, standard verification + restore tests). Use to migrate, archive, or offload a folder, an external or backup volume, or a whole Mac before deleting or erasing it.",
       "installation": "symlink"
     },
     {

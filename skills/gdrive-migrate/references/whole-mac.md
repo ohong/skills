@@ -4,57 +4,56 @@ Read this when the target is a home folder, a system volume or a whole Mac. Thes
 
 ## Before scanning
 
-- **Full Disk Access.** Run `scan_source.py` with `--tcc-probe`. If `~/Library/Messages`, `Mail`, `Safari` or `Containers` is unreadable, stop and ask the user to grant Full Disk Access.
-- **Google Drive for desktop.** If it mirrors My Drive to this disk, every upload is downloaded back. Ask the user to switch to streaming or pause it.
-- **Scope.** Scan the Data volume once, including hidden files, Trash, `/Users/Shared`, `/opt`, `/usr/local`, `/private/etc` and crontabs. List other users' homes and other volumes, and ask before scanning them.
+- **Full Disk Access.** When scanning only personal directories under the saved defaults, verify `os.listdir` on `~/Desktop`, `~/Documents` and `~/Pictures`. If the user overrides the defaults to include `~/Library`, run `scan_source.py` with `--tcc-probe` (`~/Library/{Messages,Mail,Safari,Containers}`) and stop if any raises `EPERM`.
+- **Google Drive for desktop.** Check whether it is mirroring or streaming (`SF_DATALESS` inside `~/Library/CloudStorage/GoogleDrive-*` and `0` mirrored roots in DriveFS DB). If it mirrors My Drive to this disk, every upload is downloaded back — ask the user to switch to streaming or pause it.
+- **Scope.** Under the saved defaults, scan personal local directories (`~/Downloads`, `~/Music`, non-Photos `~/Pictures`, personal `~/Movies`, `~/Screen Studio Projects`, `~/Creative Cloud Files`, `~/Public`, `/Users/Shared`, personal shell/git dotfiles, and any unexpected non-standard folders in `~/`) plus all git repositories (including inside `~/Documents` and `~/Library/Mobile Documents/com~apple~CloudDocs/dev`). List other users' homes and other volumes without scanning them.
 - **Self-reference.** Exclude the running agent's own live logs and sockets with `--exclude`. The scan already excludes this skill's state directory.
 
-## What to skip
+## What to skip (saved defaults)
 
-Skip without asking:
+Skip without asking unless the user explicitly overrides:
 
-- macOS system files, caches, logs and saved application state.
-- Package and toolchain stores such as `.npm`, `.cargo` and `.gradle`, except the config and credential files inside them.
-- Dependency and build folders such as `node_modules`, `.venv`, `build` and `target`, only inside a code project that regenerates them. A personal folder with one of those names is kept.
-- Xcode `DerivedData` and simulator caches. Xcode Archives and UserData are kept.
-- Applications that a rebuild list covers. Write rebuild lists (Homebrew, App Store, applications, editor extensions, global packages) into the state directory, passing an explicit output path to every tool.
+- **All iCloud & Apple-synced data:** iCloud Drive (`~/Library/Mobile Documents`, plus `~/Desktop` and `~/Documents` when verified synced via `com~apple~CloudDocs/{Desktop,Documents}` symlinks or `SF_DATALESS` — **still keep** local-only git repos with no remote), Apple Photos Libraries (`Photos Library.photoslibrary`, `~/Library/Photos`), Messages, Notes, Contacts, Calendars, Safari and Keychains.
+- **All app data & rebuild lists:** `~/Library/{Application Support,Containers,Group Containers,Preferences,Mail,WebKit,HTTPStorages,Cookies,Caches,Logs,Saved Application State}`, app dot-folders (`.cursor`, `.vscode`, `.windsurf`, `.lmstudio`, `.claude`, `.antigravity`, `.gemini`, `.t3`, `.ollama`), installed applications and rebuild lists (user reinstalls apps fresh and relies on SaaS sync). Keep personal shell/git dotfiles (`.zshrc`, `.gitconfig`, `.p10k.zsh`, `.tmux.conf`, `.profile`, `.bashrc`, `.zprofile`, `.zshenv`, `.gitignore_global`).
+- **All `~/.Trash` and re-downloadable bloat:** 100% of `~/.Trash`, Docker/VM disks (`Docker.raw`, UTM, OrbStack, Parallels), raw macOS `ScreenRecordings`, commercial films/standup, local AI models (`faraday`, `.lmstudio`, `ollama`, `MacWhisper`, `FluidAudio`), cloud sync DBs (`FileProvider`, `CloudDocs`, `DriveFS`), standalone rebuildable venvs, package/toolchain stores (`.npm`, `.cargo`, `.rustup`, `.elan`, `.bun`, `.gradle`, `.cache`), and Xcode `DerivedData`/simulators.
+- **Project dependencies only inside projects:** `node_modules`, `.venv`, `venv`, `build`, `dist`, `target`, `.next`, `.lake/packages` only when adjacent to a project manifest (`.git`, `package.json`, `Cargo.toml`, `pyproject.toml`, `lakefile.lean`, etc.). Never skip a personal folder with one of those names.
+- **All sensitive files** (see Secrets below).
+- **Expected root/daemon-only `EACCES` paths:** document in `errors.json` without failing the verdict — `~/Library/CloudStorage/GoogleDrive-*/.tmp`, `/private/var/at/tabs` (verify `crontab -l` is empty), `/private/etc/cups/certs`, and root-only macOS upgrade leftovers such as `/Users/Shared/Previously Relocated Items/.../SystemPolicy.system_default`.
 
-Everything else is kept, including all of `~/Library` and every dot-folder. `Application Support`, `Containers` and `Group Containers` hold local app data; none of them is a sync folder.
+Only ask the user about **unexpected** large local folders outside the categories above.
 
-Ask the user about large items they may not want: films, disk images, installers, iPhone backups and virtual machines.
+## Cloud copies & APFS pitfalls
 
-## Cloud copies need evidence
-
-- In iCloud Drive, Dropbox and similar folders, a placeholder is evidence of a cloud copy. A local file whose upload state is unknown is kept.
-- Photos, Messages, Notes, Contacts and Calendars are local until the user confirms each iCloud setting. Back up the local Messages and Notes data regardless.
+- **Cloud placeholders:** Check both `os.lstat(path).st_flags & 0x40000000` (`SF_DATALESS`) and `.*.icloud` filenames before opening, hashing, archiving or running `git`. Never hydrate cloud-only files onto the SSD.
+- **APFS sparse vs. preallocated files:** Sparse files (e.g. `Docker.raw`: 1.1 TB `st_size`, 5.7 GB `st_blocks`) and APFS preallocated caches (e.g. `com.apple.podcasts/Data/tmp`: 0 B `st_size`, 61 GB `st_blocks`) distort naive size sums. Always estimate upload size with `min(st_size, st_blocks * 512)` and skip `*/Data/tmp` caches.
+- **`gdrive` CLI quirks:** `readonly info --json` and `readonly ls --max 0 --json` omit `md5Checksum` and `trashed`, and omit `"size"` on 0-byte files (treat omitted `"size"` as `0`, check trash via `readonly ls --trashed --max 0 --json`). `mutate upload` and `mutate mkdir` print plain text (`Uploaded: <name> (ID: <id>)`) even with `--json`. Cap concurrent `gdrive` calls at `4–6` inside one script to avoid shared-project HTTP 403 `RATE_LIMIT_EXCEEDED` storms.
 
 ## Secrets
 
-Find sensitive files by name (SSH and GPG keys, `.env*`, `*.pem`, keychains, wallets, password-manager data, credential and token files, shell histories) and by scanning contents for private-key headers and API-key prefixes. Git-ignored files inside repositories count. For an encrypted image, give the user the `hdiutil create -encryption AES-256` command to run themselves, so the passphrase never passes through an agent.
+Detect sensitive files by path/name (`.ssh`, `.gnupg`, `.aws`, `.kube`, `Keychains`, `1Password`, `~/.config/op/config`, crypto wallets, `.env*`, `*.pem`, `*.key`, browser `Login Data`/`Web Data`/`Cookies`/`*.binarycookies`, shell histories) and by content scanning (private-key headers, API-key prefixes) on kept or git-staged files.
 
-Some app data does not restore from a file copy, such as Signal and browser passwords tied to this Mac's keychain. Tell the user which.
+Under the saved defaults, **skip all sensitive files** from both Drive uploads and git snapshot commits, listing them by path only and never prompting for an encrypted image. If the user explicitly asks to back up secrets on a specific run, give them the `hdiutil create -encryption AES-256` command to run themselves so the passphrase never passes through an agent.
 
-## Live data
+## Git snapshots & live data
 
-- Copy SQLite databases with `snapshot_sqlite_ro` in the library, which uses the backup API and checks integrity. A plain copy of a database with a `-wal` file can be torn.
-- Dump Postgres, MySQL, Mongo and Redis with their own tools.
-- Copy virtual machine and Docker disks only while stopped.
-- For repositories, the scan reports uncommitted changes, stashes, branches and notable ignored files. Archive each repository with its `.git`, so local work survives whatever the report says.
-- Run uploads under `caffeinate`, and keep enough free disk for the Mac to stay usable.
+- **Remote git repos:** For each user repo with a remote that has unpushed commits or dirty/untracked files, create `oh-<machine>-snapshot` (plus `-<branch>` for extra unpushed branches), exclude sensitive files, `SF_DATALESS` and build/dep dirs, commit, push (`GIT_TERMINAL_PROMPT=0`), verify via `git ls-remote`, and skip the repo from Drive. If push is denied (read-only third-party remote), keep it as a Drive `.tar.gz` fallback.
+- **No-remote git repos:** Always archive with `.git` intact (`<RepoName>.tar.gz` + `<RepoName>_MANIFEST.txt`), even if the repo sits inside iCloud-synced `~/Documents` or `CloudDocs/dev`.
+- **SQLite databases inside kept bundles** (e.g. `Music Library.musiclibrary`, `iMovie Library.imovielibrary`, kept repos): copy with `snapshot_sqlite_ro` in the library (backup API + `PRAGMA integrity_check`), never raw-copy `-wal`/`-shm` files.
+- **Detached execution:** Run uploads under `caffeinate -dims` with `compresslevel=1` `.tar.gz` archives (100% lossless, 3–5× faster CPU on media) and keep enough free disk for the Mac to stay usable.
 
 ## Final pass
 
-Before the verdict, ask the user to quit their apps and stop using the Mac. Re-send everything created or changed since it was uploaded, and repeat until a pass finds nothing new.
+Run an incremental pass after initial upload to catch anything created or changed mid-run, repeating until a pass finds zero changes. Only ask the user to quit apps if a kept file is actively changing during the pass (when app data is skipped under the saved defaults, the final pass usually finishes clean without interruption).
 
 ## Pre-erase checklist for the user
 
-The agent never erases, signs out or deactivates anything. Before erasing, the user should:
+The agent never erases, signs out or deactivates anything. Before running **Erase All Content and Settings**, the user should:
 
-- open the encrypted image from Drive on another device;
-- confirm iCloud sync has finished;
-- push or accept unpushed git work;
-- move authenticator apps, passkeys and device-bound keys;
+- confirm iCloud sync has finished (Photos, iCloud Drive, Messages, Notes, Contacts, Calendars, Safari, Keychain);
+- spot-check pushed `oh-<machine>-snapshot` GitHub branches (and any read-only fallback repos in Drive);
+- double-check whether any skipped sensitive file needs manual transfer (if an encrypted `.dmg` was created, verify opening it from another device);
+- move or verify authenticator apps, passkeys and device-bound/hardware keys;
 - deactivate seat-locked licences;
 - sign out of iCloud and Find My.
 
-Drive is then the only copy. Recommend a second one, such as a Time Machine backup, for anything irreplaceable.
+Drive is then the only copy of the archived local files. Recommend a second copy (such as an external SSD) for anything irreplaceable.

@@ -28,6 +28,45 @@ ALWAYS_SKIP_DIRS = {
 
 ALWAYS_SKIP_FILES = {".DS_Store", ".localized", "Icon\r"}
 
+FAST_PROFILE_SKIP_HOME_DIRS = {
+    "Library",
+    "Applications",
+    ".Trash",
+    ".cursor",
+    ".vscode",
+    ".windsurf",
+    ".lmstudio",
+    ".claude",
+    ".antigravity",
+    ".gemini",
+    ".t3",
+    ".ollama",
+    ".npm",
+    ".nvm",
+    ".pnpm-store",
+    ".yarn",
+    ".bun",
+    ".cargo",
+    ".rustup",
+    ".elan",
+    ".gradle",
+    ".m2",
+    ".cocoapods",
+    ".pyenv",
+    ".rbenv",
+    ".rvm",
+    ".conda",
+    ".cache",
+    ".docker",
+    ".agents",
+    "mac_migration",
+}
+
+FAST_PROFILE_SKIP_BUNDLES = {
+    "Photos Library.photoslibrary",
+    "Standup Comedy",
+}
+
 MANIFEST_FILES = {
     "package.json",
     "Cargo.toml",
@@ -67,8 +106,34 @@ CONTEXT_DEV_PRUNE_DIRS = {
     "bower_components",
 }
 
-SENSITIVE_DIR_NAMES = {".ssh", ".gnupg", ".gnupg_pre_2.1", ".aws", ".kube", "Keychains", "exodus.wallet"}
-SENSITIVE_FILE_PATTERNS = (".netrc", "id_rsa", "id_ed25519", ".env", "1Password Emergency Kit", "Passport")
+SENSITIVE_DIR_NAMES = {".ssh", ".gnupg", ".gnupg_pre_2.1", ".aws", ".kube", "Keychains", "exodus.wallet", "1Password", "Ledger Live"}
+SENSITIVE_FILE_PATTERNS = (
+    ".netrc",
+    "id_rsa",
+    "id_ed25519",
+    ".env",
+    "1Password Emergency Kit",
+    "Passport",
+    ".binarycookies",
+    "Login Data",
+    "Web Data",
+    ".zsh_history",
+    ".bash_history",
+)
+
+
+def is_icloud_placeholder(name: str) -> bool:
+    return name.startswith(".") and name.endswith(".icloud")
+
+
+def is_sensitive_path(epath: str, name: str) -> bool:
+    if any(pat in name for pat in SENSITIVE_FILE_PATTERNS):
+        return True
+    if name.endswith((".pem", ".key", ".p12", ".pfx", ".kdbx")):
+        return True
+    if epath.endswith("/.config/op/config"):
+        return True
+    return False
 
 
 def check_tcc(home: Path) -> Dict[str, str]:
@@ -116,16 +181,21 @@ def audit_git_repo(repo_dir: str) -> dict:
     }
 
 
-def scan_tree(root: str, active_exclude: Set[str]) -> dict:
+def scan_tree(root: str, active_exclude: Set[str], fast_profile: bool = False) -> dict:
     root = os.path.realpath(os.path.expanduser(root))
+    is_home_root = root == os.path.realpath(str(Path.home()))
     summary = {
         "root": root,
+        "fast_profile": fast_profile,
         "total_files": 0,
         "total_bytes": 0,
+        "total_disk_bytes": 0,
+        "upload_est_bytes": 0,
         "dataless_files": 0,
         "dataless_bytes": 0,
         "symlinks": 0,
         "pruned_dev_dirs": 0,
+        "skipped_fast_profile": [],
         "errors": [],
         "sensitive_flags": [],
         "git_repos": [],
@@ -147,7 +217,9 @@ def scan_tree(root: str, active_exclude: Set[str]) -> dict:
         if ".git" in names:
             summary["git_repos"].append(audit_git_repo(path))
 
-        bucket = summary["top_level"].setdefault(top_key, {"files": 0, "bytes": 0, "dataless": 0, "dirs": 0})
+        bucket = summary["top_level"].setdefault(
+            top_key, {"files": 0, "bytes": 0, "disk_bytes": 0, "upload_est_bytes": 0, "dataless": 0, "dirs": 0}
+        )
         for entry in entries:
             name = entry.name
             epath = entry.path
@@ -168,8 +240,13 @@ def scan_tree(root: str, active_exclude: Set[str]) -> dict:
             if stat.S_ISDIR(st.st_mode):
                 if name in ALWAYS_SKIP_DIRS:
                     continue
+                if fast_profile and name in FAST_PROFILE_SKIP_BUNDLES:
+                    summary["skipped_fast_profile"].append(epath)
+                    continue
                 if name in SENSITIVE_DIR_NAMES:
                     summary["sensitive_flags"].append(epath)
+                    if fast_profile:
+                        continue
                 if here_is_project and name in CONTEXT_DEV_PRUNE_DIRS:
                     summary["pruned_dev_dirs"] += 1
                     continue
@@ -180,19 +257,27 @@ def scan_tree(root: str, active_exclude: Set[str]) -> dict:
             else:
                 if name in ALWAYS_SKIP_FILES or name.startswith("~$"):
                     continue
-                if any(pat in name for pat in SENSITIVE_FILE_PATTERNS):
+                if is_sensitive_path(epath, name):
                     summary["sensitive_flags"].append(epath)
-                if getattr(st, "st_flags", 0) & SF_DATALESS:
+                    if fast_profile:
+                        continue
+                if (getattr(st, "st_flags", 0) & SF_DATALESS) or is_icloud_placeholder(name):
                     summary["dataless_files"] += 1
                     summary["dataless_bytes"] += st.st_size
                     bucket["dataless"] += 1
                     continue
+                disk_b = getattr(st, "st_blocks", 0) * 512
+                est_b = min(st.st_size, disk_b) if disk_b > 0 else st.st_size
                 summary["total_files"] += 1
                 summary["total_bytes"] += st.st_size
+                summary["total_disk_bytes"] += disk_b
+                summary["upload_est_bytes"] += est_b
                 bucket["files"] += 1
                 bucket["bytes"] += st.st_size
-                if st.st_size >= 100 * 1024 * 1024:
-                    summary["large_files"].append({"path": epath, "bytes": st.st_size})
+                bucket["disk_bytes"] += disk_b
+                bucket["upload_est_bytes"] += est_b
+                if est_b >= 100 * 1024 * 1024:
+                    summary["large_files"].append({"path": epath, "bytes": st.st_size, "disk_bytes": disk_b})
 
     try:
         top_entries = sorted(os.scandir(root), key=lambda e: e.name)
@@ -220,27 +305,47 @@ def scan_tree(root: str, active_exclude: Set[str]) -> dict:
         if stat.S_ISDIR(st.st_mode):
             if name in ALWAYS_SKIP_DIRS or name == ".git":
                 continue
+            if fast_profile and is_home_root and (name in FAST_PROFILE_SKIP_HOME_DIRS or (name.startswith(".") and name not in (".config",))):
+                summary["skipped_fast_profile"].append(entry.path)
+                continue
+            if fast_profile and name in FAST_PROFILE_SKIP_BUNDLES:
+                summary["skipped_fast_profile"].append(entry.path)
+                continue
             if root_is_project and name in CONTEXT_DEV_PRUNE_DIRS:
                 summary["pruned_dev_dirs"] += 1
                 continue
             if name in SENSITIVE_DIR_NAMES:
                 summary["sensitive_flags"].append(entry.path)
+                if fast_profile:
+                    continue
             scan_dir(entry.path, name, root_is_project)
         else:
             if name in ALWAYS_SKIP_FILES or name.startswith("~$"):
                 continue
-            bucket = summary["top_level"].setdefault("(root_files)", {"files": 0, "bytes": 0, "dataless": 0, "dirs": 0})
-            if getattr(st, "st_flags", 0) & SF_DATALESS:
+            if is_sensitive_path(entry.path, name):
+                summary["sensitive_flags"].append(entry.path)
+                if fast_profile:
+                    continue
+            bucket = summary["top_level"].setdefault(
+                "(root_files)", {"files": 0, "bytes": 0, "disk_bytes": 0, "upload_est_bytes": 0, "dataless": 0, "dirs": 0}
+            )
+            if (getattr(st, "st_flags", 0) & SF_DATALESS) or is_icloud_placeholder(name):
                 summary["dataless_files"] += 1
                 summary["dataless_bytes"] += st.st_size
                 bucket["dataless"] += 1
                 continue
+            disk_b = getattr(st, "st_blocks", 0) * 512
+            est_b = min(st.st_size, disk_b) if disk_b > 0 else st.st_size
             summary["total_files"] += 1
             summary["total_bytes"] += st.st_size
+            summary["total_disk_bytes"] += disk_b
+            summary["upload_est_bytes"] += est_b
             bucket["files"] += 1
             bucket["bytes"] += st.st_size
-            if st.st_size >= 100 * 1024 * 1024:
-                summary["large_files"].append({"path": entry.path, "bytes": st.st_size})
+            bucket["disk_bytes"] += disk_b
+            bucket["upload_est_bytes"] += est_b
+            if est_b >= 100 * 1024 * 1024:
+                summary["large_files"].append({"path": entry.path, "bytes": st.st_size, "disk_bytes": disk_b})
 
     summary["large_files"].sort(key=lambda x: x["bytes"], reverse=True)
     return summary
@@ -251,12 +356,13 @@ def main():
     parser.add_argument("source", help="Directory or volume to scan")
     parser.add_argument("--out", help="Write JSON output to file")
     parser.add_argument("--tcc-probe", action="store_true", help="Probe macOS Full Disk Access on ~/Library")
+    parser.add_argument("--fast-profile", action="store_true", help="Apply saved default skips (Library/app data, Trash, Photos Library, sensitive files)")
     parser.add_argument("--exclude", action="append", default=[], help="Absolute path(s) to exclude")
     args = parser.parse_args()
 
     excludes = {os.path.realpath(os.path.expanduser(p)) for p in args.exclude}
     excludes.add(os.path.realpath(str(Path.home() / ".local" / "state" / "gdrive-migrate")))
-    report = scan_tree(args.source, excludes)
+    report = scan_tree(args.source, excludes, fast_profile=args.fast_profile)
     if args.tcc_probe:
         report["tcc_probe"] = check_tcc(Path.home())
 

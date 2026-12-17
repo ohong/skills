@@ -138,17 +138,24 @@ def snapshot_sqlite_ro(src_db: str, dst_db: str) -> None:
         raise RuntimeError(f"integrity_check failed for snapshot of {src_db}: {result}")
 
 
-def build_tar(root: str, rel_paths: List[str], dst: str, gzip: bool = True) -> List[dict]:
+def build_tar(root: str, rel_paths: List[str], dst: str, gzip: bool = True, compresslevel: int = 1) -> List[dict]:
     """Archive exactly rel_paths (relative to root) and check the result against that list.
 
-    Symlinks are stored as links; dataless placeholders, sockets, FIFOs and devices raise.
+    Symlinks are stored as links; dataless/.icloud placeholders, sockets, FIFOs and devices raise.
+    Defaults to compresslevel=1 (lossless, 3-5x faster on already-compressed media).
     Returns one row per member: path, type, size, and sha256 for regular files.
     """
     rows = []
     os.makedirs(os.path.dirname(dst), exist_ok=True)
-    with tarfile.open(dst, "w:gz" if gzip else "w", format=tarfile.PAX_FORMAT, dereference=False) as tar:
+    open_kwargs = {"format": tarfile.PAX_FORMAT, "dereference": False}
+    if gzip:
+        open_kwargs["compresslevel"] = compresslevel
+    with tarfile.open(dst, "w:gz" if gzip else "w", **open_kwargs) as tar:
         for rel in rel_paths:
             full = os.path.join(root, rel)
+            base = os.path.basename(full)
+            if base.startswith(".") and base.endswith(".icloud"):
+                raise RuntimeError(f"refusing to read iCloud placeholder: {full}")
             st = os.lstat(full)
             if is_dataless(st):
                 raise RuntimeError(f"refusing to read cloud-only placeholder: {full}")

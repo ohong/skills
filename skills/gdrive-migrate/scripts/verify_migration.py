@@ -52,6 +52,7 @@ def walk_drive_tree(folder_id: str, prefix: str, state_dir: Path) -> dict:
                     "id": iid,
                     "name": name,
                     "path": f"{cur_path}/{name}" if cur_path else name,
+                    "mime_type": mime,
                     "size": sz,
                     "md5": it.get("md5Checksum", ""),
                     "trashed": bool(it.get("trashed", False)),
@@ -59,7 +60,7 @@ def walk_drive_tree(folder_id: str, prefix: str, state_dir: Path) -> dict:
     return {"folder_id": folder_id, "prefix": prefix, "folders": folders, "files": files, "duplicate_names": dups}
 
 
-def verify(state_dir: Path) -> dict:
+def verify(state_dir: Path, require_remote_md5: bool = False) -> dict:
     state = json.loads((state_dir / "state.json").read_text())
     plan_path = state_dir / "plan.json"
     plan = json.loads(plan_path.read_text()) if plan_path.is_file() else {}
@@ -98,6 +99,7 @@ def verify(state_dir: Path) -> dict:
                 "id": it["id"],
                 "name": nfc(it["name"]),
                 "path": nfc(it["name"]),
+                "mime_type": it.get("mimeType", ""),
                 "size": int(it["size"]) if it.get("size") is not None else 0,
                 "md5": it.get("md5Checksum", ""),
                 "trashed": bool(it.get("trashed", False)),
@@ -113,11 +115,23 @@ def verify(state_dir: Path) -> dict:
     drive_by_id = {f["id"]: f for f in drive_files}
     drive_by_path = {f["path"]: f for f in drive_files}
 
+    # gdrive readonly ls --json omits the "trashed" field; query --trashed explicitly
+    trashed_ids = set()
+    rc_t, out_t, _ = run_gdrive_retry(["readonly", "ls", "--trashed", "--max", "0", "--json"], state_dir)
+    if rc_t == 0 and out_t.strip():
+        try:
+            for tit in json.loads(out_t):
+                if tit.get("id"):
+                    trashed_ids.add(tit["id"])
+        except Exception:
+            pass
+
     missing_drive_ids = []
     size_mismatches = []
     md5_mismatches = []
     md5_unverified = []
     trashed_items = []
+    google_converted = []
 
     # Verify every uploaded ledger item against live Drive state
     for r in uploaded:
@@ -126,8 +140,10 @@ def verify(state_dir: Path) -> dict:
         if not df:
             missing_drive_ids.append(r)
             continue
-        if df["trashed"]:
+        if df["trashed"] or df["id"] in trashed_ids:
             trashed_items.append(df)
+        if df.get("mime_type", "").startswith("application/vnd.google-apps."):
+            google_converted.append(df)
         if df["size"] != r.get("size_bytes"):
             size_mismatches.append({"drive_path": r["drive_path"], "local_bytes": r.get("size_bytes"), "drive_bytes": df["size"]})
         if not df.get("md5") or not r.get("local_md5"):
@@ -156,9 +172,10 @@ def verify(state_dir: Path) -> dict:
         and len(missing_from_plan) == 0
         and len(size_mismatches) == 0
         and len(md5_mismatches) == 0
-        and len(md5_unverified) == 0
+        and (not require_remote_md5 or len(md5_unverified) == 0)
         and len(expected_items) > 0
         and len(trashed_items) == 0
+        and len(google_converted) == 0
         and len(duplicate_names) == 0
         and len(live_drifts) == 0
         and len(tmp_leftovers) == 0
@@ -180,6 +197,7 @@ def verify(state_dir: Path) -> dict:
         "md5_unverified": md5_unverified,
         "plan_items_checked": len(expected_items),
         "trashed_items": trashed_items,
+        "google_converted": google_converted,
         "duplicate_names": duplicate_names,
         "live_drifts": live_drifts,
         "tmp_leftovers": [str(p) for p in tmp_leftovers],
@@ -191,8 +209,13 @@ def verify(state_dir: Path) -> dict:
 def main():
     parser = argparse.ArgumentParser(description="Independent verification for gdrive-migrate.")
     parser.add_argument("state_dir", type=Path, help="Path to ~/.local/state/gdrive-migrate/<migration_id>")
+    parser.add_argument(
+        "--require-remote-md5",
+        action="store_true",
+        help="Fail if gdrive CLI omits md5Checksum in readonly ls/info JSON (off by default for standard verification)",
+    )
     args = parser.parse_args()
-    res = verify(args.state_dir.expanduser().resolve())
+    res = verify(args.state_dir.expanduser().resolve(), require_remote_md5=args.require_remote_md5)
     print(json.dumps(res, indent=2))
     sys.exit(0 if res["all_passed"] else 1)
 
