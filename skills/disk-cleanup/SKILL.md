@@ -14,7 +14,7 @@ with `--project dev/example`. It measures top-level output directories below
 30% free without writing a project audit. A directory name does not establish
 that its contents are disposable. Run the full review before any action.
 
-1. **Scan.** Confirm the physical project root and run [scan](../disk-hygiene/scripts/scan). The only output it writes is the project audit. Add `--include-agent-dirs` for a read-only inventory of the usual agent directories, caches, and temporary storage. Show the audit link, reclaimable space, and largest candidates before seeking approval.
+1. **Scan.** Confirm the physical project root and run [scan](scripts/scan). The only output it writes is the project audit. Add `--include-agent-dirs` for a read-only inventory of the usual agent directories, caches, and temporary storage. Show the audit link, reclaimable space, and largest candidates before seeking approval.
 2. **Review.** Group the dry-run plan by deletion and quarantine. Flag age-based candidates and content duplicates for closer review. Protect paths with `.disk-hygiene-keep` in the target root. It accepts one additive glob per line. A leading slash anchors the match to the root. A bare name matches any component. Directory matches protect descendants. Select a separate root to clean an optional machine directory. Review orphaned worktrees with unverifiable indexes manually.
 3. **Clean.** Run `clean --apply` only with the user-approved `--class` or `--path` selections. A directory selection covers eligible descendants. Report completed actions, skips, and the quarantine batch ID. Quarantine uses same-filesystem renames and preserves a manifest under `~/.disk-cleanup/quarantine/YYYY-MM-DD/<id>/`. Purge later to reclaim those bytes. Preview recovery from the original project root with `restore YYYY-MM-DD/<id>`, then add `--apply` to restore without overwrites. Archive valuable material only to a user-selected destination and retain the originals.
 4. **Prevent.** Present the audit's proposed `.gitignore` diff and project guidance alongside the context rot candidates. Let the user decide which tracked files and practices to change.
@@ -24,7 +24,7 @@ that its contents are disposable. Run the full review before any action.
 Use Python 3.11+ and the project's existing Git on macOS or Linux. Resolve this skill to its checkout before locating its sibling helper directory.
 
 ```sh
-scripts="$HOME/dev/skills/skills/disk-hygiene/scripts"
+scripts="$HOME/dev/skills/skills/disk-cleanup/scripts"
 "$scripts/scan" --root /path/to/project
 "$scripts/clean" --root /path/to/project
 # After reviewing the audit and receiving approval:

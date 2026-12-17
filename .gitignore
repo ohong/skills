@@ -4,7 +4,7 @@ __pycache__/
 *.pyc
 .venv/
 output/
-motion-video/references/videos/
+skills/motion-video/references/videos/
 
 # Personal skills remain local and installed.
 /hobonichi/

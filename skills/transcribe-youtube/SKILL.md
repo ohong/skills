@@ -5,7 +5,7 @@ description: Transcribe a YouTube video through usetranscribe.io and save timest
 
 # Transcribe YouTube
 
-Use [save2md's YouTube guide](../save2md/skills/save2md/references/youtube.md)
+Use [save2md's YouTube guide](../save2md/references/youtube.md)
 and its bundled `transcribe_yt.py` helper. This is an explicit adapter to that
 workflow; do not maintain a second service procedure or substitute providers.
 

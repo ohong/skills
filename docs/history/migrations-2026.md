@@ -1,17 +1,6 @@
-# Source ownership
+# Migration log
 
-- `ohong/skills`: non-engineering workflows for life, general knowledge work, and productivity.
-- `ohong/ostack`: reusable software engineering and product development workflows.
-- Project repositories: skills bound to their application's behavior, data, or runtime.
-- Upstream installers and provider plugins: third-party skills, preserved with their original source and license.
-- Existing private skill stores: workflows already separated from public sources, including Amex claims and flight check-in.
-
-Keep canonical files in the owning repository. Global and project consumers use symlinks.
-Use `scripts/link-skills.py --target <project> --only <names>` to add a project consumer.
-Update `catalog.json` when adding, removing, or renaming a skill.
-
-After editing a downloadable skill, run `uv run python scripts/skill-bundles.py --write`.
-Run the same command without `--write` to verify archive paths and contents before release.
+Historical record. Paths below predate the December 2026 move of every skill into `skills/<name>/`.
 
 ## October 12, 2026 migration
 

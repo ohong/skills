@@ -9,7 +9,11 @@
   "plugins": [
     {
       "name": "distill-taste",
-      "source": "./distill-taste",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/distill-taste"
+      ],
       "description": "Distill a person's publicly shared taste into an ask-<person> advisor skill.",
       "version": "0.1.0",
       "author": {
@@ -27,7 +31,11 @@
     },
     {
       "name": "fast-wifi",
-      "source": "./fast-wifi",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/fast-wifi"
+      ],
       "description": "Diagnose macOS Wi-Fi and internet problems with measured checks.",
       "version": "0.1.0",
       "author": {
@@ -44,7 +52,11 @@
     },
     {
       "name": "name-it",
-      "source": "./name-it",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/name-it"
+      ],
       "description": "Run a structured brand or product naming and validation process.",
       "version": "0.1.0",
       "author": {
@@ -61,7 +73,11 @@
     },
     {
       "name": "post-walk",
-      "source": "./post-walk",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/post-walk"
+      ],
       "description": "Turn a walk voice memo into a clean transcript, agent tasks, and a desk list of decisions.",
       "version": "0.2.0",
       "author": {
@@ -78,7 +94,11 @@
     },
     {
       "name": "save2md",
-      "source": "./save2md",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/save2md"
+      ],
       "description": "Save articles, X posts, and YouTube transcripts as local Markdown.",
       "version": "0.1.0",
       "author": {
@@ -95,7 +115,11 @@
     },
     {
       "name": "search-x",
-      "source": "./search-x",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/search-x"
+      ],
       "description": "Find a remembered X post from fuzzy clues and verify it live.",
       "version": "0.1.0",
       "author": {

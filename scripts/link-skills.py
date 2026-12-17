@@ -7,24 +7,29 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 
-def migrate_links(parser, alias, root, target, agents, selected, dry_run):
-    alias = alias.expanduser()
-    alias = alias.parent.resolve() / alias.name
-    if not alias.is_symlink() or alias.resolve() != root:
-        parser.error('--migrate-from must be a symlink to this checkout')
+def relink(parser, root, alias, catalog, target, agents, selected, dry_run):
+    """Retarget links that point into this checkout (or ALIAS) at each skill's catalog path."""
+    prefixes = [root]
+    if alias:
+        alias = alias.expanduser()
+        alias = alias.parent.resolve() / alias.name
+        if not alias.is_symlink() or alias.resolve() != root:
+            parser.error('--migrate-from must be a symlink to this checkout')
+        prefixes.append(alias)
+    sources = {item['name']: root / item['path'] for item in catalog}
     plan = []
     for agent in agents:
         for link in sorted((target / f'.{agent}' / 'skills').glob('*')):
-            if not link.is_symlink() or (selected and link.name not in selected):
+            source = sources.get(link.name)
+            if not link.is_symlink() or source is None or (selected and link.name not in selected):
                 continue
             old_target = Path(os.path.abspath(link.parent / os.readlink(link)))
-            ancestor = next((path for path in old_target.parents
-                             if path.name == alias.name and path.parent.resolve() == alias.parent), None)
-            if ancestor is None:
+            if not any(old_target == p or p in old_target.parents for p in prefixes):
                 continue
-            source = root / old_target.relative_to(ancestor)
-            if not (source / 'SKILL.md').is_file() or link.resolve() != source.resolve():
-                parser.error(f'Cannot migrate missing or mismatched skill: {link}')
+            if old_target == source or link.resolve() == source.resolve():
+                continue
+            if not (source / 'SKILL.md').is_file():
+                parser.error(f'Missing canonical skill: {source}')
             plan.append((link, source))
     for link, source in plan:
         print(f'RELINK {link} -> {source}')
@@ -33,7 +38,7 @@ def migrate_links(parser, alias, root, target, agents, selected, dry_run):
                 replacement = Path(staging) / 'link'
                 replacement.symlink_to(os.path.relpath(source, link.parent), target_is_directory=True)
                 replacement.replace(link)
-    print(f'{len(plan)} links ' + ('planned' if dry_run else 'migrated'))
+    print(f'{len(plan)} links ' + ('planned' if dry_run else 'relinked'))
 
 
 def main():
@@ -44,8 +49,10 @@ def main():
     parser.add_argument('--only', help='Comma-separated skill names; omit to install all standalone skills')
     parser.add_argument('--agents', default='agents,claude', help='Comma-separated agents, claude, codex')
     parser.add_argument('--dry-run', action='store_true')
+    parser.add_argument('--relink', action='store_true',
+                        help='Retarget existing links into this checkout after skills move')
     parser.add_argument('--migrate-from', type=Path, metavar='ALIAS',
-                        help='Retarget existing links through this checkout alias, including private skills')
+                        help='With --relink, also retarget links through this checkout alias')
     args = parser.parse_args()
     root = args.repo.expanduser().resolve()
     agents = list(dict.fromkeys(args.agents.split(',')))
@@ -53,9 +60,8 @@ def main():
         parser.error('--agents accepts agents,claude,codex')
     target = args.target.expanduser().resolve() if args.target else Path.home()
     selected = set(args.only.split(',')) if args.only else None
-    if args.migrate_from:
-        migrate_links(parser, args.migrate_from, root, target, agents, selected, args.dry_run)
-        return
+    if args.migrate_from and not args.relink:
+        parser.error('--migrate-from requires --relink')
     catalog = json.loads((root / 'catalog.json').read_text())['skills']
     if args.include_local:
         local = root / 'catalog.local.json'
@@ -67,6 +73,9 @@ def main():
     unknown = selected - {item['name'] for item in catalog} if selected else set()
     if unknown:
         parser.error('Unknown skills: ' + ', '.join(sorted(unknown)))
+    if args.relink:
+        relink(parser, root, args.migrate_from, catalog, target, agents, selected, args.dry_run)
+        return
     plan, conflicts = [], []
     for item in catalog:
         if selected is not None and item['name'] not in selected:

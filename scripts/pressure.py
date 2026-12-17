@@ -34,9 +34,9 @@ def main():
         return
 
     checkout = args.checkout.expanduser().resolve(strict=True)
-    machine = runpy.run_path(str(checkout / "spring-cleaning/scripts/inventory.py"))
+    machine = runpy.run_path(str(checkout / "skills/spring-cleaning/scripts/inventory.py"))
     inventory = machine["Inventory"](timeout=8, budget=45)
-    sys.path.insert(0, str(checkout / "skills/disk-hygiene/scripts"))
+    sys.path.insert(0, str(checkout / "skills/disk-cleanup/scripts"))
     from inventory import GENERATED_DIRS
     from safety import UnsafePath, keep_rules, kept, project_root
 

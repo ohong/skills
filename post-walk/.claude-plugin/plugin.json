@@ -1,8 +1,0 @@
-{
-  "name": "post-walk",
-  "version": "0.2.0",
-  "description": "Turn a walk voice memo into a clean transcript, agent tasks, and a desk list of decisions.",
-  "author": { "name": "Oscar Hong" },
-  "repository": "https://github.com/ohong/skills",
-  "license": "MIT"
-}

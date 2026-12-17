@@ -9,11 +9,11 @@ from zipfile import ZIP_DEFLATED, BadZipFile, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def members(source, archive, prefix):
+def members(source, prefix):
     return {
         prefix + path.relative_to(source).as_posix(): path
         for path in sorted(source.rglob("*"))
-        if path.is_file() and path != archive and path.name != ".DS_Store"
+        if path.is_file() and path.name != ".DS_Store"
         and "__pycache__" not in path.parts and path.suffix != ".pyc"
     }
 
@@ -52,10 +52,9 @@ def main():
     skills = json.loads((ROOT / "catalog.json").read_text())["skills"]
     sources = {item["name"]: ROOT / item["path"] for item in skills}
     stale = []
-    for archive in sorted(ROOT.glob("*/*.skill")):
+    for archive in sorted((ROOT / "bundles").glob("*.skill")):
         name = archive.stem
-        prefix = "" if name == "post-walk" else name + "/"
-        files = members(sources[name], archive, prefix)
+        files = members(sources[name], name + "/")
         if not matches(archive, files):
             if args.write:
                 rebuild(archive, files)
