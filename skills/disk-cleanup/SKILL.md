@@ -7,7 +7,7 @@ description: "Audit a named project for regenerable caches and agent leftovers, 
 
 Use `spring-cleaning` first for a low Mac disk, offloading, duplicate checkouts, or worktree decisions. Start here for one named project. Never treat `~` or a folder of independent repos as one cleanup root.
 
-For unattended checks, run [pressure.py](../../scripts/pressure.py) with `--project dev/example` (measures top-level output directories below 30% free without writing an audit).
+For unattended disk-pressure checks, use the `pressure.py` helper as described in spring-cleaning's "Unattended checks" section (full skills checkout only).
 
 1. **Scan.** Confirm the physical project root and run [scan](scripts/scan) with `--no-stale`. Add `--include-agent-dirs` for a read-only inventory of standard agent/cache/tmp roots. Show the audit link, reclaimable bytes by class, and largest candidates before asking for approval.
 2. **Approve & clean.** Stop active builds or agents first, and wait for explicit approval on `--path` or `--class` selections (never wipe `node_modules` without explicit approval).
