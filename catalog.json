@@ -64,7 +64,7 @@
     {
       "name": "organise",
       "path": "organise",
-      "description": "Audit, clean up, deduplicate, reorganize, rename cryptic files, and tag any folder, home directory, or cloud drive (iCloud Drive, Google Drive, Dropbox, OneDrive) so everything is easy to find with keyword search.",
+      "description": "Audit, declutter, deduplicate, reorganize (using PARA and Work Clean / mise en place principles), rename vague files, and tag any local folder, home directory, external drive, or cloud drive for keyword search.",
       "installation": "symlink"
     },
     {

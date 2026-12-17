@@ -39,7 +39,7 @@ I keep these skills for work I do more than once, from finding a half-remembered
 | [fast-wifi](fast-wifi/skills/fast-wifi/) | Measure a slow Mac network connection and narrow down the cause. |
 | [disk-cleanup](skills/disk-cleanup/) | Audit agent leftovers, quarantine approved files, and propose cleanup habits for the project. |
 | [spring-cleaning](spring-cleaning/) | Find what takes up space on a Mac, clean up the items you choose, and measure what you recovered. |
-| [organise](organise/) | Audit, deduplicate, reorganize, rename vague files, and tag any folder, home directory, or cloud drive for keyword search. |
+| [organise](organise/) | Audit, declutter, deduplicate, reorganize with PARA & Work Clean, rename vague files, and tag any folder or cloud drive for keyword search. |
 
 ## Install
 
