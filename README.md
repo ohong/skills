@@ -40,6 +40,7 @@ I keep these skills for work I do more than once, from finding a half-remembered
 | [disk-cleanup](skills/disk-cleanup/) | Audit agent leftovers, quarantine approved files, and propose cleanup habits for the project. |
 | [spring-cleaning](spring-cleaning/) | Find what takes up space on a Mac, clean up the items you choose, and measure what you recovered. |
 | [organise](organise/) | Audit, declutter, deduplicate, reorganize with PARA & Work Clean, rename vague files, and tag any folder or cloud drive for keyword search. |
+| [gdrive-migrate](skills/gdrive-migrate/) | Safely migrate local folders, backup volumes, or a full Mac to Google Drive with crash-safe resumable uploads, independent verification, and approved Move to Trash. |
 
 ## Install
 
