@@ -62,6 +62,12 @@
       "installation": "symlink"
     },
     {
+      "name": "organise",
+      "path": "organise",
+      "description": "Audit, clean up, deduplicate, reorganize, rename cryptic files, and tag any folder, home directory, or cloud drive (iCloud Drive, Google Drive, Dropbox, OneDrive) so everything is easy to find with keyword search.",
+      "installation": "symlink"
+    },
+    {
       "name": "oscar-voice",
       "path": "oscar-voice",
       "description": "Write or edit anything published as Oscar Hong, such as a launch post, README, tweet, reply, essay, or application answer. Use when a draft should sound like Oscar rather than a generic assistant.",
