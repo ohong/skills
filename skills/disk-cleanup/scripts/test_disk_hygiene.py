@@ -280,12 +280,12 @@ class DiskCleanupTests(unittest.TestCase):
         self.assertFalse(any(item.rel.startswith("node_modules") for item in leftover_candidates))
 
     def test_clean_apply_reports_freed_space_summary(self):
-        target = self.project / "dist/bundle.js"
+        target = self.project / ".turbo/bundle.js"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text("x" * 8192)
         out = StringIO()
         with redirect_stdout(out):
-            rc = main(["clean", "--root", str(self.project), "--no-stale", "--apply", "--path", "dist"])
+            rc = main(["clean", "--root", str(self.project), "--no-stale", "--apply", "--path", ".turbo"])
         self.assertEqual(rc, 0)
         self.assertIn("Summary: freed now", out.getvalue())
         self.assertIn("disk free", out.getvalue())
