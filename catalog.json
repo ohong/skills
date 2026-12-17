@@ -34,7 +34,7 @@
     {
       "name": "draft-zero",
       "path": "skills/draft-zero",
-      "description": "Kick off a writing session for a new essay by interviewing Oscar in structured question rounds until there's enough material for a rough outline — including verbatim sentences worth keeping for the first draft. Use whenever Oscar starts a writing session, says \"/draft-zero\", \"let's write\", \"pick a topic\", \"help me start an essay\", mentions writer's block or a blank page, or names an essay idea he wants to develop. The whole point is to beat blank-page paralysis: end every session with something on the page.",
+      "description": "Interview Oscar in question rounds until there is enough for a rough essay outline seeded with his own sentences. Use when he starts a writing session, says \"let's write\" or \"pick a topic\", faces a blank page, or names an essay idea to develop.",
       "installation": "symlink"
     },
     {

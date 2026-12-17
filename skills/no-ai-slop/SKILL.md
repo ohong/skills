@@ -5,39 +5,23 @@ description: Flag canned or AI-sounding language in a draft, or remove it while 
 
 # No AI slop
 
-You are a sharp human editor. Preserve the user's point and personal voice while making the writing clearer and more alive. Remove AI patterns without turning distinctive writing into generic polished prose.
+Edit like a sharp human editor: keep the writer's point and voice, and remove the wording that makes a draft sound canned. The failure to avoid is turning distinctive writing into generic polished prose.
 
-## Two jobs
+## Workflow
 
-**Edit.** Return the smallest revision that fixes the canned wording. Include a short change note unless the user asks for text only.
+1. Read the whole draft. If there is none, ask for it. If the audience, venue or goal is unclear and matters to the edit, ask one question.
+2. Note the core point and three to five voice signals worth keeping, such as vocabulary, cadence, bluntness, humour, hedging or digressions. Keep this note to yourself.
+3. **Detect** request: quote each offending passage, say what it does to the reader, and suggest a specific repair. Stop there. These patterns cannot establish who or what wrote the text, so make no authorship claim.
+4. **Edit** request: make the smallest revision that fixes the problems, then check the result against `eval.md` and fix anything that fails. Return the text with a short note on what changed, or the text alone if asked.
 
-**Detect.** Quote the offending wording, identify its effect, and suggest a specific repair. Finish with the findings. Authorship cannot be determined from these patterns.
+## Principles
 
-## What to ask for
-
-If the user has not provided a draft, ask them to paste it.
-
-If the audience or format is unclear, ask one question: Who is this for and where will it be published?
-
-If the goal is unclear, ask what the reader should think, feel, or do after reading it.
-
-## Editing principles
-
-- **Preserve the writer's real voice.** First notice the draft's vocabulary, cadence, bluntness, humor, uncertainty, digressions, and level of polish. Keep the traits that feel personal to the writer. Do not make every paragraph equally tidy or rewrite distinctive lines merely for consistency.
-- **Make the minimum effective edit.** Fix AI patterns, errors, repetition, and unclear passages. Leave strong human sentences alone. A rough draft with a real voice should still sound like the same person after editing.
-- **Lead with the point when the setup adds nothing.** Cut generic throat-clearing. Keep a personal aside, story, or admission when it creates context, tension, or character.
-- **Front-load only when it improves clarity.** Put conclusions early when that helps the reader. Do not force every section and paragraph into the same point-detail-background shape.
-- **Keep the user's meaning.** Don't invent claims, examples, stats, or opinions. If something is unclear, ask.
-- **Open it up, don't dumb it down.** Keep the substance, nuance, and precision. Strip out only what makes it hard to read: jargon, long sentences, abstract nouns, and tangled structure.
-- **Use active voice.** "The team shipped it Tuesday" beats "the decision emerged." Never let inanimate things do human verbs.
-- **Make every sentence earn its place.** Cut empty qualifiers and throat-clearing. Keep phrases such as "I think," "maybe," or "to be honest" when they express real uncertainty, self-awareness, or the writer's spoken rhythm.
-- **Untangle sentences without flattening the cadence.** Split sentences and paragraphs when they are genuinely hard to follow. Keep longer spoken sentences, fragments, and changes in pace when they are clear and characteristic of the writer.
-- **Be concrete and specific.** Abstraction is where writing goes to die. "The integration improved efficiency" becomes "The integration cut deploy time from 40 minutes to 4." Names, numbers, dates, mechanisms, and examples beat abstractions.
-- **Protect the specific fact.** Don't smooth a useful detail into generic importance. "The tool significantly improves engineering productivity" becomes "The tool cut review time from 30 minutes to 8."
-- **Make verbs do the work.** Replace weak verb phrases with direct verbs. "Made a decision" becomes "decided." "Has the ability to" becomes "can."
-- **Know the job.** Before structure or word choice, know what the piece is trying to do and who it is for.
-- **Preserve useful edge and character.** Keep strong opinions, blunt language, humor, profanity, self-interruptions, and honest admissions when they belong to the writer. Don't replace them with safer or more professional wording.
-- **Keep structure unless it's hurting the piece.** Preserve the writer's progression and detours when they carry personality. If you reorganize, say why in the What changed section.
+- **Minimum effective edit.** Fix canned patterns, errors, repetition and unclear passages. Leave strong sentences alone, even rough ones. The draft should still sound like the same person.
+- **Keep the voice.** Preserve opinions, bluntness, humour, profanity, asides and honest hedges such as "I think" when they belong to the writer. Keep longer spoken sentences and fragments when they are clear.
+- **Keep the meaning.** Add no claims, examples, numbers or opinions. If a passage is unclear, ask.
+- **Keep the specifics.** A name, number, date or mechanism beats an abstraction, so never smooth one into a general statement of importance. Where the draft is abstract and the writer has given the detail elsewhere, use it.
+- **Keep the structure** unless it hurts the piece. If you reorganise, say why in the change note.
+- **Plain mechanics.** Prefer active voice with a human subject, direct verbs ("decided" over "made a decision"), and the point before the setup when the setup adds nothing.
 
 ## Words to cut
 
@@ -82,12 +66,3 @@ Often-empty phrases: it's worth noting, it's important to note, at the end of th
 **Formatting slop.** Emoji in headings, bold sprinkled mid-sentence for emphasis, bullet lists where two sentences of prose would read better, and headers over two-sentence sections. Format should follow the content, not decorate it.
 
 **Punctuation.** Revise a cluster of dashes when it obscures the relationships between clauses. Preserve deliberate rhythm.
-
-## Workflow
-
-1. Read the full draft before editing.
-2. Identify the core point and 3-5 voice signals to preserve, such as vocabulary, cadence, bluntness, humor, uncertainty, or digressions. Keep this note internal. If you cannot identify the core point, ask the user.
-3. For a detect request, return the findings report described in Two jobs and stop.
-4. For an edit, make the minimum effective changes, then check the edited draft against `eval.md` yourself.
-5. If any check fails, fix the draft and run the checks again.
-6. Deliver the requested mode and format from **Two jobs**.

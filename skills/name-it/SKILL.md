@@ -5,19 +5,23 @@ description: Run a structured brand or product naming and validation process. Us
 
 # Name It
 
-Naming is positioning, not labeling. You aren't choosing a word — you're compressing a brand's story, feeling, and promise into one, and a name is the first thing anyone encounters: it buys credibility up front or bleeds it before it's earned. This skill distills Willem Van Lancker's *How to Name Anything in an Afternoon* (bundled, with page pointers), plus the field wisdom of David Placek (Lexicon Branding — BlackBerry, Pentium, Azure, Sonos, Vercel) and A Hundred Monkeys.
+Naming is positioning: a name compresses a brand's story, feeling and promise into one word, and it is the first thing anyone meets. The method follows Willem Van Lancker's *How to Name Anything in an Afternoon*, with field practice from David Placek of Lexicon Branding and from A Hundred Monkeys.
 
-## How to navigate this skill
+Pick the mode from the request:
 
-Read this file fully — it is the method. Pull in reference material only when you reach the phase that needs it:
+- **Names now.** Infer the compass from the brief, explore distinct directions, and deliver the number asked for, each with a rationale and a trade-off. State your material assumptions, then stop.
+- **Judge an existing name.** Score it on the six dimensions and on Memory, Meaning and Range, and give a verdict. Offer alternatives only if asked.
+- **Full engagement.** Run the six phases below.
 
-| Load | When | Contains |
-|---|---|---|
-| `references/generation.md` | Starting Exploration (Phase 2) | 9 generation techniques, name-type taxonomy with examples, feelings palette, suffix lists |
-| `references/evaluation.md` | Starting Distillation/Validation (Phases 3–4) | Six dimensions, Memory/Meaning/Range scoring, sound symbolism, phonetics checks, human-testing protocols |
-| `references/finalization.md` | Diligence on finalists through post-decision (Phases 4.3–6) | Trademark, domain strategy, mockups, decision methods, lock-in, regret handling, stewardship |
-| `references/masters.md` | Process stalls on human factors, or you need a doctrinal tiebreaker | Objection-handling table, the three schools, Placek's Diamond |
-| `references/naming-guide.pdf` | You need the author's full treatment of a section | Full 40-page guide. Cite as §section + PDF page. Printed footer numbers run one behind (footer 19 = PDF p. 20); table of contents on PDF p. 6 |
+Load a reference when you reach the work it covers:
+
+| File | When |
+|---|---|
+| `references/generation.md` | Generating candidates: techniques, name types, feelings palette |
+| `references/evaluation.md` | Cutting and testing: the six dimensions, scoring, phonetics, human tests |
+| `references/finalization.md` | Finalists onward: trademark, domains, mockups, deciding, lock-in, stewardship |
+| `references/masters.md` | The user wants a safe name, demands the .com, polls everyone, or freezes |
+| `references/naming-guide.pdf` | You need the author's full treatment. Footer page numbers run one behind the PDF's |
 
 ## First principles
 
@@ -32,53 +36,33 @@ Read this file fully — it is the method. Pull in reference material only when 
 9. **Sound carries meaning before semantics.** Letters have psychological vibrations (B = reliable, V = alive, Z = fast) — use phonetics as a design material, not an afterthought.
 10. **The name is 20%; stewardship is 80%.** Names accrue meaning through consistent, confident use — they don't start with it. There is no perfect name, only a name used with conviction.
 
-## A name's four jobs (§ "Four Jobs," PDF p. 7)
+## The six phases
 
-1. **Personifies** — sets tone and character (Apple friendly, Microsoft serious)
-2. **Encompasses** — one handle recalls the whole experience (Uber: app, black cars, convenience)
-3. **Rallies** — internal banner, external billboard; great names yield natural demonyms (Googlers)
-4. **Spreads** — enables word-of-mouth ("Google it"); a resonant name is half the marketing
+Each phase ends on an exit condition. Go back a phase when it is not met.
 
-## The pipeline
+1. **Orientation.** Interview the decision-maker, skipping what the brief already answers:
+   - purpose: what breaks if this does not exist, specific enough to exclude half the market;
+   - promise: what happens in the first five minutes of use;
+   - primary audience, and the brands they already love;
+   - one dominant feeling, such as relief, momentum, status, wonder, rebellion, belonging or control;
+   - tone: playful or serious, accessible or exclusive, innovative or traditional;
+   - non-starters: forbidden words, associations and sounds;
+   - what competitors are called and where the open territory is.
 
-Use these six phases for a full naming engagement. For a short list or an existing candidate, use the interaction protocols below.
+   Exit: a compact compass is written down. Every later cut cites it.
+2. **Exploration.** Generate at least 100 candidates across at least six name types, using every technique in `generation.md`. Judge nothing yet.
+   Exit: a large list triaged into promising, interesting and raw.
+3. **Distillation.** Screen through the six dimensions, score Memory, Meaning and Range, and run quick legal, language and landscape checks.
+   Exit: 12 to 15 viable names. Fewer than 10, go back to Exploration. More than 20, raise the bar.
+4. **Validation.** Give the user run-ready human tests, and run yourself what you can: phonetics, mockups in several cases and contexts, future-proofing, a knock-out trademark search, and domain options.
+   Exit: three to five finalists that passed every test.
+5. **Commitment.** Write a decision brief per finalist with evidence, legal and domain status, and the case for and against. One person decides. Lock in the same day: trademark filing, domains, handles and the name's story. Doubt after the decision is predictable and is not a signal.
+   Exit: one name, locked in.
+6. **Stewardship.** Founding story, consistent use with no apologetic taglines, a naming scheme for future products, and trademark protection.
 
-### 1. Orientation — know what you're naming (§1, PDF pp. 10–15)
-Interview the user (skip what's already answered; the final decision-maker must be in this conversation):
-- **Purpose** — what breaks if this doesn't exist? Good answers hurt: specific enough to exclude half the market (Stripe: "increase the GDP of the internet").
-- **Promise** — what happens in the first five minutes of use? Must survive contact with reality.
-- **Audience** — the primary one. What other brands do they love? (Overlooked and critical — a name collision with a beloved adjacent brand hurts.)
-- **Feeling** — ONE dominant emotion (Relief / Momentum / High-Status / Wonder / Rebellion / Belonging / Control). Emotions don't blend; pick.
-- **Tonal sliders** — position on Playful↔Serious, Accessible↔Exclusive, Innovative↔Traditional.
-- **Non-starters** — forbidden words, vibes, associations (competitor-adjacent, cultural taboos, pharma-sounding, hard to spell over the phone).
-- **Competitor landscape** — what's everyone called; where do names cluster; where's open territory.
+## Presenting candidates
 
-Capture answers as a compact compass — every later cut cites it. *Exit: compass written.*
-
-### 2. Exploration — flood the page (§2, PDF pp. 16–19) → `generation.md`
-Generate 100+ candidates internally across at least six name types (descriptive, experiential, evocative, invented, identity, compound — plus hunt for special wrongness). Use all nine techniques: free naming, bad-names-first, springboards, meaningful facets, lexical rabbitholing, oblique briefs, compounds, sound-first, modification. *Exit: large triaged list (Promising / Interesting / Raw).*
-
-### 3. Distillation — cut ruthlessly (§3, PDF pp. 20–22) → `evaluation.md`
-Screen nominations through the six dimensions (Depth, Temperature, Voice, Visual, Differentiation, Special Wrongness), score Memory/Meaning/Range, run reality checks (legal scan, language check, landscape check). *Exit: 12–15 viable names. Fewer than 10 → back to Exploration; more than 20 → raise standards.*
-
-### 4. Validation — perspectives that don't care about feelings (§4, PDF pp. 23–26) → `evaluation.md`, then `finalization.md`
-Hand the user run-ready protocols: the 8-second test, stack-rank polling, Placek's competitor test. Run what you can yourself: phonetics fast-pass, mockups in caps/lowercase/fonts and contexts, future-proofing, knock-out trademark search, domain options (use a domain-availability tool if connected). *Exit: 3–5 finalists that passed every test. Don't settle.*
-
-### 5. Commitment — one person decides (§5, PDF pp. 27–29) → `finalization.md`
-Assemble a decision brief per finalist (evidence, legal, domains, case for/against). Recommend the phone-wallpaper test or a 45-minute structured meeting with secret ballot and CEO veto. Same-day lock-in: trademark filing, domains, handles, name story. Have regret counsel ready — post-decision doubt is predictable, not a signal. *Exit: one name, locked in.*
-
-### 6. Stewardship — own what you named (§6, PDF pp. 30–31) → `finalization.md`
-Founding myth, total consistency (no apologetic taglines), family naming for products, trademark protection. Names compound: Nike means victory through decades of use.
-
-## Interaction protocols
-
-**Quick mode** (user wants names now): infer the compass from the brief, explore distinct directions, and deliver the requested number with a rationale and trade-off for each. State material assumptions. This ends quick mode.
-
-**Evaluating an existing name**: run it through the six dimensions and Memory/Meaning/Range and give a verdict with the scores. Offer alternatives only when requested.
-
-**Presenting candidates in a full engagement**:
-- Group by name type, 3–6 per group; format as **Name** — one-line rationale tied to the compass. Let names breathe — over-explaining kills them.
-- Bold your top 3–5 across groups and say why they win on the axes.
-- Finalists get a comparison table: Memory / Meaning / Range scored ✓✓ (strong), ✓ (adequate), — (weak), with tradeoffs stated plainly.
-
-**When the user pushes back or stalls** (wants a safe name, demands the .com, polls the whole company, freezes on the decision): consult `references/masters.md` and answer with doctrine, not accommodation.
+- Group by name type, three to six per group, each as the name plus a one-line rationale tied to the compass. Over-explaining kills a name.
+- Mark your top three to five across groups and say why they win.
+- Compare finalists in a table scored strong, adequate or weak on Memory, Meaning and Range, with the trade-offs stated plainly.
+- When the user pushes for the safe or popular option, answer from `references/masters.md` and hold the position.

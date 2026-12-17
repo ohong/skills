@@ -5,96 +5,37 @@ description: Diagnose a slow macOS network with the bundled measurement script. 
 
 # Fast Wi-Fi
 
-## Goal
+Find what is limiting the active connection, fix what can be fixed from this Mac, and prove the change with before and after measurements. When nothing local will help, say so and name the next best move.
 
-Improve the active connection when possible, and prove what changed with before/after measurements. Treat the current network state as authoritative; if the user names an SSID, verify the Mac is actually on it before acting. On public or captive networks, prefer reversible joins, GUI-assisted authentication, and clear evidence over speculative tuning.
+## Measure first
 
-## Core Workflow
+Run `scripts/wifi_snapshot.sh` before changing anything. It is read-only, needs no sudo, and prints the Wi-Fi device, link state, route, DNS, proxy state, pings and a short `networkQuality` sample. Add your own checks where the evidence points.
 
-1. Identify the active interface and route.
-   - Run `scripts/wifi_snapshot.sh`. It resolves the Wi-Fi device from hardware ports and prints its name. For the individual checks below, set `iface` to that device.
-   - Run `route -n get default`, `scutil --nwi`, `ipconfig getsummary $iface`, and `system_profiler SPAirPortDataType`.
+- Trust the measured state over what the user expects. If they name a network, confirm the Mac is on it.
+- `networksetup -getairportnetwork` can wrongly report "not associated" on recent macOS, and SSIDs may be redacted. Use `system_profiler SPAirPortDataType`, the DHCP lease and the route as evidence, and prove a join or roam by a changed lease, gateway, channel or BSSID.
+- Pings and DNS queries follow the system route, which may be a VPN or another interface.
+- Treat throughput differences under about 10% as noise unless repeated. Between near-equal networks, prefer lower loss and lower first-hop latency.
 
-2. Establish a baseline before changing anything.
-   - Record SSID or network evidence, gateway, IP, PHY mode, band, channel width, signal/noise, transmit rate, DNS, proxy state, first-hop latency, public latency, captive/auth state, and `networkQuality -I $iface -s`.
-   - Separate idle latency from loaded throughput. Interpret gateway latency alongside signal, loss, route, and external latency. Public pings and DNS queries follow the system route, which may use a VPN or another interface.
-   - If comparing close candidates, take at least two samples or treat download/upload differences under about 10% as noise. Prefer the network with lower loss, lower first-hop latency, and better loaded responsiveness when throughput is effectively tied.
+## Find the bottleneck
 
-3. Interpret the bottleneck.
-   - Weak signal: RSSI worse than about `-70 dBm`, poor SNR, low MCS, or low transmit rate.
-   - Bad AP/channel contention: good RSSI but narrow channel width, low or bouncing transmit rate, first-hop jitter/loss, or many neighboring APs on the same channel.
-   - Public/captive shaping: open network, option 82 or captive-network markers, good RSSI but very low throughput and high first-hop latency.
-   - VPN/proxy issue: default route through `utun*`, active VPN process, or configured proxy.
-   - Private Relay or per-network privacy issue: captive portals, rate-limited sites, or network-auth pages fail while basic IP connectivity works; inspect "Limit IP address tracking" and Private Wi-Fi Address mode only when symptoms point there.
-   - Background traffic issue: speed test responsiveness is poor and Activity Monitor or `nettop` shows sync/backup/media/download traffic competing for the public link.
-   - DNS issue: gateway and public pings are healthy, but resolver queries are slow or failing.
-   - ISP/uplink issue: first hop is clean but external latency/throughput is poor.
+Decide which layer the evidence points to before acting: signal, channel contention, public-network shaping, VPN or proxy, Private Relay or per-network privacy settings, background traffic on this Mac, DNS, or the uplink beyond the first hop. A clean first hop with poor external results means the problem is outside this Mac.
 
-4. Handle public and captive networks.
-   - If the Mac is associated but internet access is blocked, open the captive portal before changing network settings. Try Safari to `http://captive.apple.com/` or a plain HTTP site, and inspect System Settings > Wi-Fi details.
-   - Use `@Computer` / Computer Use when needed to click visible macOS permission panes, Wi-Fi detail panes, captive portal accept buttons, or browser login popups that CLI tools cannot reach. Describe what you are clicking. Do not enter credentials, payment details, or accept legal terms unless the user has clearly asked you to.
-   - On macOS 15+ open/captive networks, rotating Private Wi-Fi Address can cause re-authentication or a new DHCP identity. Consider switching that network to Fixed only when repeated reconnect/auth churn is the problem and the user accepts the privacy tradeoff.
-   - If a network or site reports incompatibility with iCloud Private Relay, consider disabling "Limit IP address tracking" for that specific Wi-Fi network only with user approval, then re-test and note the privacy tradeoff.
-   - Check Low Data Mode per network. Turn it off for clean speed testing if it is enabled unexpectedly; turn it on only when reducing background traffic on a constrained public network is more important than absolute throughput.
+## Fix only what the evidence supports
 
-5. Apply only safe local fixes first.
-   - Rejoin the intended SSID if the Mac is on the wrong network.
-   - Toggle Wi-Fi off/on and rejoin when the link looks stale or the Mac may roam to a better AP.
-   - Renew DHCP only when address/router/DNS state looks wrong.
-   - Try another official open SSID when available, but verify that the join changed the lease, gateway, or radio state; SSID names may be redacted and `networksetup -getairportnetwork` can be wrong.
-   - If background traffic is the bottleneck, identify heavy processes with Activity Monitor or `nettop -P -L 1`; ask before quitting, pausing, or rate-limiting anything.
-   - Move preferred networks only when the user clearly wants a specific SSID prioritized.
-   - Change DNS only when DNS is specifically the bottleneck; do not use DNS as a generic speed fix.
-   - Do not kill apps, forget networks, disable security features, or change router settings without clear user intent.
+Without asking, you may rejoin the intended network, toggle Wi-Fi, renew DHCP when the lease looks wrong, or try another official network.
 
-6. Use admin-only mitigations only with care.
-   - `sudo ifconfig awdl0 down` and `sudo ifconfig llw0 down` can reduce periodic Wi-Fi latency spikes from Apple peer interfaces, but they need an admin password and can affect AirDrop/AirPlay/Continuity. Restore with `up` or reboot.
-   - Do not request sudo just to run routine diagnostics.
+Ask first before any of these:
 
-7. Re-measure with the same checks.
-   - Repeat first-hop ping, public ping, Wi-Fi link state, and `networkQuality -I $iface -s`.
-   - Report the before/after numbers and whether the goal improved, worsened, or is blocked by AP/router/public-network conditions.
-   - When no local fix remains, state that plainly and recommend physical relocation, another official SSID, tethering, or waiting instead of continuing to tweak DNS or privacy settings.
+- quitting or pausing apps that are using the link;
+- changing DNS, and only when DNS is the measured bottleneck;
+- reordering preferred networks or forgetting a network;
+- changing Private Wi-Fi Address, "Limit IP address tracking" or Low Data Mode for a network, stating the privacy trade-off;
+- anything needing sudo, such as taking `awdl0` or `llw0` down to stop latency spikes, which also breaks AirDrop and AirPlay until restored.
 
-## Useful Commands
+On a captive network, open the portal before touching settings. Click through visible prompts with computer use if needed and say what you are clicking. Enter credentials, payment details or legal acceptance only when the user has asked you to.
 
-```sh
-networksetup -listallhardwareports
-networksetup -getairportnetwork $iface
-system_profiler SPAirPortDataType
-ipconfig getsummary $iface
-route -n get default
-scutil --nwi
-networksetup -getdnsservers Wi-Fi
-scutil --proxy
-scutil --dns
-ping -c 20 <gateway>
-ping -c 20 1.1.1.1
-networkQuality -I $iface -s
-nettop -P -L 1
-```
+Leave routers, security features and unrelated apps alone. When the cause is the router or a public network, give the user the matching action instead: a channel or band change, a move closer to an access point, Ethernet, tethering, or waiting.
 
-`networksetup -getairportnetwork $iface` may incorrectly say the Mac is not associated on newer macOS or privacy-constrained networks. If that happens, rely on `system_profiler SPAirPortDataType`, `ipconfig getsummary $iface`, and route state.
+## Re-measure and report
 
-On some macOS builds, the old `airport` command is unavailable and SSIDs may be redacted from command output. Successful `networksetup -setairportnetwork`, changed DHCP lease/client identity, option 82 markers, gateway, channel, and BSSID/radio state can still prove that a join or roam happened.
-
-## Router or Public-Network Findings
-
-When the evidence points outside the Mac, local tweaks won't fix it. Give the user the router/AP actions that match the evidence:
-
-- For home routers: change 5 GHz channel, prefer 80/160 MHz if stable, enable Wi-Fi 6/6 GHz when available, reboot the AP, disable overloaded QoS, or test Ethernet.
-- For double NAT: identify both private hops and suggest testing directly behind the upstream router.
-- For public Wi-Fi: recommend moving closer to a different AP, switching to cellular/tethering, trying a different official SSID, or waiting; public networks can be per-client shaped.
-- For VPN: test with and without VPN only when the route or process evidence shows VPN involvement.
-
-The final answer includes the current SSID/network evidence, link rate/channel, first-hop latency, speed result, change attempted, and next best action.
-
-## Helper Script
-
-Run:
-
-```sh
-scripts/wifi_snapshot.sh
-```
-
-The script is read-only and does not require sudo. It gathers the standard diagnostic bundle and runs a short `networkQuality` sample.
+Repeat the same checks after each change. Report the network evidence, link rate and channel, first-hop latency and speed before and after, what you changed, and the next best action. If no local fix remains, say that plainly and stop tuning.
