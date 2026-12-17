@@ -297,7 +297,8 @@ class Inventory:
         sizes = defaultdict(list)
         for item in self.entries.values():
             if (
-                item.regular and item.stat.st_size > 0 and ".git" not in Path(item.rel).parts
+                item.regular and item.stat.st_size > 0 and item.category != REGENERABLE
+                and ".git" not in Path(item.rel).parts
                 and "Git checkout" not in item.blocked and "worktree" not in item.blocked
             ):
                 sizes[item.stat.st_size].append(item)

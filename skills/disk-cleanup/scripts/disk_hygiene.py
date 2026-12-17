@@ -3,6 +3,7 @@
 import argparse
 from datetime import date
 from pathlib import Path
+import shutil
 import sys
 
 sys.dont_write_bytecode = True
@@ -93,6 +94,9 @@ def clean(project, args):
         batch = begin_batch(project, home, quarantined)
         print(f"Quarantine manifest: {batch}", flush=True)
 
+    free_before = shutil.disk_usage(project.root).free
+    freed_bytes = 0
+    quarantined_bytes = 0
     failures = 0
     for item in entries:
         try:
@@ -103,12 +107,19 @@ def clean(project, args):
                         raise UnsafePath(f"Newest duplicate changed: {keeper.rel}")
             if item.category == REGENERABLE:
                 remove_regenerable(project, item)
+                freed_bytes += item.allocated
             else:
                 quarantine_entry(project, home, batch, item)
+                quarantined_bytes += item.allocated
             print(f"Processed {item.rel!r}")
         except (OSError, UnsafePath) as exc:
             print(f"Skipped {item.rel!r}: {exc}", file=sys.stderr)
             failures += 1
+    free_after = shutil.disk_usage(project.root).free
+    print(
+        f"Summary: freed now {size(freed_bytes)}, quarantined {size(quarantined_bytes)}, "
+        f"disk free {size(free_before)} -> {size(free_after)}"
+    )
     return bool(failures)
 
 

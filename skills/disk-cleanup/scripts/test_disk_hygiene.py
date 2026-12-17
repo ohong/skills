@@ -267,6 +267,29 @@ class DiskCleanupTests(unittest.TestCase):
             self.assertEqual(result.extractfile("audit/final-output.txt").read(), b"audit")
         self.assertEqual((self.project / "audit/final-output.txt").read_text(), "audit")
 
+    def test_regenerable_duplicates_are_not_reclassified_as_leftovers(self):
+        for rel in ("node_modules/pkg-a/index.js", "node_modules/pkg-b/index.js"):
+            target = self.project / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text("same payload\n")
+        inventory = Inventory(self.project, stale=False)
+        for rel in ("node_modules/pkg-a/index.js", "node_modules/pkg-b/index.js"):
+            self.assertEqual(inventory.entries[rel].category, REGENERABLE)
+            self.assertEqual(inventory.entries[rel].duplicate_of, "")
+        leftover_candidates = inventory.candidates(classes={LEFTOVER})
+        self.assertFalse(any(item.rel.startswith("node_modules") for item in leftover_candidates))
+
+    def test_clean_apply_reports_freed_space_summary(self):
+        target = self.project / "dist/bundle.js"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text("x" * 8192)
+        out = StringIO()
+        with redirect_stdout(out):
+            rc = main(["clean", "--root", str(self.project), "--no-stale", "--apply", "--path", "dist"])
+        self.assertEqual(rc, 0)
+        self.assertIn("Summary: freed now", out.getvalue())
+        self.assertIn("disk free", out.getvalue())
+
     @classmethod
     def tearDownClass(cls):
         print(f"Fixture retained at {cls.fixture}")
