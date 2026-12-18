@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-18
+
+- Added a duplicate-installs check to `spring-cleaning`. It covers runtimes installed two ways, such as python.org or nodejs.org beside Homebrew, Homebrew formulae beside the vendor's app, and old versions that auto-updaters leave behind.
+
 ## 2026-12-17
 
 - Moved every skill into `skills/<name>/` and every claude.ai bundle into `bundles/`. Marketplace plugins now point at `skills/` directly instead of per-plugin wrapper folders. The disk-cleanup helpers moved from `skills/disk-hygiene/scripts` to `skills/disk-cleanup/scripts`.

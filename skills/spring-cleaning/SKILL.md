@@ -56,6 +56,8 @@ Present a short, ranked set of exact paths or app-managed objects. For each, sta
 - The exact action and a useful verification check.
 
 Read [category guidance](references/categories.md) only for relevant categories.
+On a whole-Mac review, also check for duplicate installs: runtimes installed
+two ways and old versions that auto-updaters left behind (see the category table).
 For a folder of projects or suspected duplicate clones, start with the
 [checkout offload audit](references/checkout-offload.md).
 Read [the worktree process](references/worktrees.md) before any Git or Codex
