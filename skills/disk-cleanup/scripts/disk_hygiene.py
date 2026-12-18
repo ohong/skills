@@ -36,7 +36,10 @@ def scan(project, args):
         home = Path.home()
         roots = [
             home / ".claude", home / ".codex", home / ".cursor",
-            home / "Library/Caches", home / ".cache", Path("/tmp").resolve(),
+            home / "Library/Application Support/Claude/vm_bundles",
+            home / "Library/Application Support/Cursor/snapshots",
+            home / "Library/Caches", home / ".cache",
+            home / ".bun", home / ".npm", Path("/tmp").resolve(),
         ]
         for root in roots:
             if not root.exists():
