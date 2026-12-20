@@ -2,6 +2,12 @@
   "repository": "ohong/skills",
   "skills": [
     {
+      "name": "billing-audit",
+      "path": "skills/billing-audit",
+      "description": "Audit Vercel and Supabase bills across hobby projects. Trace charges to each project and rank savings by monthly impact and risk.",
+      "installation": "symlink"
+    },
+    {
       "name": "create-mascot",
       "path": "skills/create-mascot",
       "description": "Design an original, expressive mascot for a web project and model it as an editable, animatable 3D asset using Blender MCP in headless mode.",
