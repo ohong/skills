@@ -63,6 +63,27 @@
       "category": "utilities"
     },
     {
+      "name": "grab",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/grab"
+      ],
+      "description": "Download photos or videos from links, including tweets and X posts, to Downloads.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Oscar Hong"
+      },
+      "repository": "https://github.com/ohong/skills",
+      "license": "MIT",
+      "keywords": [
+        "media",
+        "video",
+        "photos"
+      ],
+      "category": "productivity"
+    },
+    {
       "name": "name-it",
       "source": "./",
       "strict": false,

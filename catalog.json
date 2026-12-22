@@ -62,6 +62,12 @@
       "installation": "symlink"
     },
     {
+      "name": "grab",
+      "path": "skills/grab",
+      "description": "Download photos or videos from links, including tweets and X posts, to Downloads.",
+      "installation": "symlink"
+    },
+    {
       "name": "motion-video",
       "path": "skills/motion-video",
       "description": "Direct and render art-directed films with moving shots, launch teasers, or animated explainers. Use for shot planning, motion, sound, and perceptual review.",

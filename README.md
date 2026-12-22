@@ -21,7 +21,7 @@ To install selected skills into one project:
 python3 scripts/link-skills.py --target ~/dev/my-project --only save2md,search-x
 ```
 
-Some skills are also Claude Code plugins: `distill-taste`, `fast-wifi`, `name-it`, `post-walk`, `save2md`, and `search-x`.
+Some skills are also Claude Code plugins: `distill-taste`, `fast-wifi`, `grab`, `name-it`, `post-walk`, `save2md`, and `search-x`.
 
 ```text
 /plugin marketplace add ohong/skills
@@ -56,6 +56,7 @@ For claude.ai, upload the matching zip from [`bundles/`](bundles/).
 
 | Skill | What it does | Use when |
 |---|---|---|
+| [grab](skills/grab/SKILL.md) | Downloads photos and videos to Downloads | You have a media link, X post, or video page |
 | [save2md](skills/save2md/SKILL.md) | Saves an article, X thread, or YouTube transcript as local Markdown | You want an offline copy of a URL, including paywalled articles |
 | [search-x](skills/search-x/SKILL.md) | Finds a post from fuzzy clues and verifies it on X | You remember a post but not its wording or author |
 | [transcribe-youtube](skills/transcribe-youtube/SKILL.md) | Saves a timestamped transcript through usetranscribe.io | You need a YouTube transcript or want to ask about a video |
