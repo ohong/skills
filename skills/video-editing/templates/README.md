@@ -1,6 +1,9 @@
 # Templates
 
-Swipe files for video styles you like. Before cutting, the agent reads the cards here and follows the one the brief names, or the closest match.
+Choose the card named in the brief or the closest match.
+
+- [Product launch](product-launch.md) follows a buyer's task from the first action to a visible result.
+- [Takeoff scores](takeoff-scores.md) builds a vertical montage from interviews, cutaways, charts and music.
 
 ## Add a style
 

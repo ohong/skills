@@ -154,7 +154,7 @@
     {
       "name": "video-editing",
       "path": "skills/video-editing",
-      "description": "Edit real footage into finished videos with Python, OpenCV, NumPy/SciPy and FFmpeg, no Remotion. Use for cutting montages, cutaways, color grading, animated charts, captions, music mixing and ducking, and sourcing cleared public-domain or stock assets with a licence ledger.",
+      "description": "Edit real footage into finished videos with Python, OpenCV, NumPy/SciPy and FFmpeg. Use for story and pacing, launch demos, interviews, montages, match cuts, cutaways, color grading, animated charts, captions, sound design, music mixing and ducking, and sourcing cleared assets with a licence ledger.",
       "installation": "symlink"
     },
     {

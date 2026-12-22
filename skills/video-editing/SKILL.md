@@ -1,11 +1,33 @@
 ---
 name: video-editing
-description: Edit real footage into finished videos with Python, OpenCV, NumPy/SciPy and FFmpeg, no Remotion. Use for cutting montages, cutaways, color grading, animated charts, captions, music mixing and ducking, and sourcing cleared public-domain or stock assets with a licence ledger.
+description: Edit real footage into finished videos with Python, OpenCV, NumPy/SciPy and FFmpeg. Use for story and pacing, launch demos, interviews, montages, match cuts, cutaways, color grading, animated charts, captions, sound design, music mixing and ducking, and sourcing cleared assets with a licence ledger.
 ---
 
 # Video Editing
 
-You edit video as code. The timeline is data, every visual is a frame function, the mix is an array, and FFmpeg does the final encode. That makes every version reproducible, every cut keeps sync, and every change the user asks for is a diff you can describe. For generated, art-directed films (Remotion, fal, Suno), use `$motion-video` instead.
+Start with the change the viewer should notice, understand or feel. Find the shot or sound that delivers it. Build the setup backward from there. Edit as code so you can change one decision, render both versions and play them back in context. For generated, art-directed films (Remotion, fal, Suno), use `$motion-video`.
+
+## Make the first cut
+
+1. **Set the brief.** Identify the viewer, the promise, the destination, length, crop, subtitle scope and whether this is a private preview or for publication. Follow a named [style card](templates/README.md) or choose a style that fits the footage. For a launch, start with [showing the product at work](templates/product-launch.md).
+2. **Watch and listen.** Mark source times for the strongest change, its setup and the reaction. Leave a little footage on both sides of each selection. Keep speech in context. For dialogue, try a sound-only assembly. For a physical action or demo, try it muted. What can you remove without losing the point?
+3. **Assemble the whole story with plain cuts.** Keep cause → action → consequence clear. If the next feature could come first, find what makes the viewer want it now. Let familiar steps go by quickly. Let a new expression, result or final figure register before starting another move. A change can happen inside a continuous take.
+4. **Compare both sides of each join.** On the way out, where is the eye, what is moving, what can we predict and what do we hear? On the way in, what stays familiar and what changes? Carry a shape, gaze, word, gesture or sound across. Break that continuity deliberately for a surprise. If an edit feels late, align the event we notice with the accent and count back to include its preparation.
+5. **Make a sound pass.** Listen without picture. How many actions happened? Let a sound lead into its source or carry one uninterrupted move through several angles. Mute the music and voice to catch duplicate hits. Restore the mix and check the words. Try letting a breath, a radio call or room tone take over from the score.
+6. **Test the uncertain cut.** Render a short passage from setup through reaction both ways, changing one thing. [Compare the versions](references/iteration.md#compare-short-exports) with sound at normal speed and the same playback level. Does the viewer lose a cause, a laugh, a sense of distance or time to read? Keep the simpler cut in a tie. Record the winning timecode and why. Then check it in the whole piece.
+
+When the choices conflict, protect what really happened and how the people involved felt. Then favor a clear story over a perfect beat or seamless match. A jump can be harmless. A cut that turns uncertainty into agreement changes the story.
+
+When learning from references, study each example with sound. Mark the cue and predict what would break without it. Try that cut both ways on another short passage before moving on. Keep a useful rule with its exception. Separate what the reference shows, what you tested and what you prefer. Flag missing playback or audio.
+
+## Choose a fix
+
+| Problem area | First comparison |
+| --- | --- |
+| [Pacing and story](references/cuts.md#pacing-and-story) | Skip the predictable middle of an action. Restore the pause if the next line changes meaning. |
+| [Motion and focus](references/cuts.md#motion-and-focus) | Compare a plain cut with one that matches the subject's position, size, direction and speed. |
+| [Sound](references/cuts.md#sound) | Move the cue from cut to contact. Try one pass of the sound across all the angles. |
+| [Launch and mixed media](references/cuts.md#launch-and-mixed-media) | Compare the opening promise to the visible result. Replay the final words at phone size after motion stops. |
 
 ## The stack
 
@@ -17,17 +39,17 @@ You edit video as code. The timeline is data, every visual is a frame function, 
 | Background removal for cutouts | rembg (runs locally) |
 | Clearing assets | `scripts/assets.py` and its CSV ledger |
 
-Set up a project venv once with `uv`. Installing packages into the project's own venv is fine; ask before adding them to a repository someone else maintains.
+Set up a project venv once with `uv`. Reuse installed dependencies. Add `"rembg[cpu]"` only for cutouts, following the project's dependency rules.
 
 ```bash
-uv venv && uv pip install opencv-python numpy scipy pillow "rembg[cpu]"
+uv venv && uv pip install opencv-python numpy scipy pillow
 ```
 
-Check `ffmpeg -version` and `ffprobe -version` before starting. For fonts, use a licence you can ship (Google Fonts are OFL) and keep the `.ttf` files in the project's `assets/fonts/`, so renders don't depend on system fonts.
+Check `ffmpeg -version` and `ffprobe -version` before starting. Verify font licences and keep the font files in the project's `assets/fonts/` so renders don't depend on system fonts.
 
 ## Project layout
 
-One module per concern, one command to build. This is the layout that held up across seventeen versions in [the takeoff-scores project](templates/takeoff-scores.md):
+Use one command to build. For longer edits, follow the layout from [takeoff-scores](templates/takeoff-scores.md).
 
 ```
 project/
@@ -50,16 +72,14 @@ project/
 
 Keep the timeline as data, such as a list of `Segment(source, t_in, t_out, ...)`. Derive caption timing, cutaway placement and music cue points from it, so cutting a segment moves everything after it and nothing drifts out of sync.
 
-[references/pipeline.md](references/pipeline.md) has working patterns for each module: the OpenCV frame loop piped into FFmpeg, grading, cutaways, charts, captions, the audio mix, and the export settings.
+See [pipeline patterns](references/pipeline.md) for the frame loop, grading, cutaways, charts, captions, sound placement and export.
 
-## Working loop
+## Review each version
 
-1. **Agree on the brief.** Before cutting, settle the aspect ratio, length, audience, the subtitle scope (speech only or the full runtime), and whether this is a private preview or something to publish. Publishing changes which assets you may use.
-2. **Pick a style.** Read the cards in [templates/](templates/). If the user names one, follow its pacing, type, color and sound rules. If none fit, ask for a reference, or write down the style you are choosing.
-3. **Rough cut first.** Get the order and length right with plain cuts and a temporary music bed before grading, charts or captions.
-4. **Render a numbered version every time.** Write `renders/vNN.mp4` and add a timestamped changelog entry, then watch it yourself before handing it over (sample frames with ffmpeg and look at them, and check loudness).
-5. **Act on feedback precisely.** Restate vague notes as specific, timestamped changes before making them. When a note could mean two tracks or two shots, ask, or say which one you chose.
-6. **Export** to the delivery spec, then verify it with ffprobe.
+- Render to `renders/vNN.mp4`. Log changes with timecodes. Turn vague feedback into a specific edit and identify the shot or track you chose.
+- Watch the encode through with sound. Recheck difficult joins a few frames either side, then at speed. A contact sheet can reveal a jump but cannot tell you if a pause works. State any limits on playback.
+- Watch the opening, proof and ending muted at the intended display size. Check that captions arrive with the speaker, faces and controls stay clear and a first-time viewer can read the last line once after the motion settles.
+- Verify the delivery spec, duration, stream sync, loudness and true peak on the encoded file. Check the first transient as well as the final word and frame.
 
 [references/iteration.md](references/iteration.md) covers what went wrong and what fixed it over the takeoff-scores versions. Read it before your second render.
 
@@ -83,11 +103,11 @@ When a host blocks automated downloads, the script says so and prints the page t
 
 ## Delivery
 
-Unless the brief says otherwise:
+Use the brief's delivery requirements. These defaults suit a social preview.
 
-- Vertical social: 1080x1920, 30 fps. Landscape: 1920x1080, 30 fps (or the source frame rate).
+- 1080x1920 for vertical or 1920x1080 for landscape, at 30 fps or the source rate.
 - H.264 (`libx264`, `yuv420p`, CRF 18, `-preset slow`), Rec.709 tags, `-movflags +faststart`.
-- AAC 48 kHz stereo at 192 kbps, loudness normalized to -14 LUFS integrated with a true peak of -1 dBTP.
+- AAC 48 kHz stereo at 192 kbps, around -14 LUFS integrated with a true peak at or below -1 dBTP.
 - A sidecar `.srt` next to the video when it has speech.
 - Credits for any attribution-tier asset, taken from `credits.csv`, in the description or end card.
 
