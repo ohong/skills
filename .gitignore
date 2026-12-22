@@ -1,1 +1,25 @@
 .DS_Store
+
+__pycache__/
+*.pyc
+.venv/
+output/
+skills/motion-video/references/videos/
+
+# video-editing swipe-file media stays local; the markdown cards are tracked.
+skills/video-editing/templates/**/*.mp4
+skills/video-editing/templates/**/*.mov
+skills/video-editing/templates/**/*.webm
+skills/video-editing/templates/**/*.mkv
+skills/video-editing/templates/**/*.gif
+skills/video-editing/templates/**/*.png
+skills/video-editing/templates/**/*.jpg
+skills/video-editing/templates/**/*.jpeg
+skills/video-editing/templates/**/*.webp
+skills/video-editing/templates/**/*.mp3
+skills/video-editing/templates/**/*.m4a
+skills/video-editing/templates/**/*.wav
+
+# Private and staging skills stay on this machine.
+/catalog.local.json
+/private/

@@ -1,0 +1,150 @@
+{
+  "name": "ohong-skills",
+  "owner": {
+    "name": "Oscar Hong"
+  },
+  "metadata": {
+    "description": "General productivity, research, and creative skills from ohong/skills"
+  },
+  "plugins": [
+    {
+      "name": "skills",
+      "source": "./",
+      "strict": false,
+      "description": "Every skill in ohong/skills. No version, so each commit is an update.",
+      "author": {
+        "name": "Oscar Hong"
+      },
+      "repository": "https://github.com/ohong/skills",
+      "license": "MIT",
+      "category": "workflow"
+    },
+    {
+      "name": "distill-taste",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/distill-taste"
+      ],
+      "description": "Distill a person's publicly shared taste into an ask-<person> advisor skill.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Oscar Hong"
+      },
+      "repository": "https://github.com/ohong/skills",
+      "license": "MIT",
+      "keywords": [
+        "taste",
+        "persona",
+        "feedback",
+        "research"
+      ],
+      "category": "workflow"
+    },
+    {
+      "name": "fast-wifi",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/fast-wifi"
+      ],
+      "description": "Diagnose macOS Wi-Fi and internet problems with measured checks.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Oscar Hong"
+      },
+      "repository": "https://github.com/ohong/skills",
+      "license": "MIT",
+      "keywords": [
+        "macos",
+        "wifi",
+        "networking"
+      ],
+      "category": "utilities"
+    },
+    {
+      "name": "name-it",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/name-it"
+      ],
+      "description": "Run a structured brand or product naming and validation process.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Oscar Hong"
+      },
+      "repository": "https://github.com/ohong/skills",
+      "license": "MIT",
+      "keywords": [
+        "naming",
+        "branding",
+        "validation"
+      ],
+      "category": "productivity"
+    },
+    {
+      "name": "post-walk",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/post-walk"
+      ],
+      "description": "Turn a walk voice memo into a clean transcript, agent tasks, and a desk list of decisions.",
+      "version": "0.2.0",
+      "author": {
+        "name": "Oscar Hong"
+      },
+      "repository": "https://github.com/ohong/skills",
+      "license": "MIT",
+      "keywords": [
+        "voice-memo",
+        "transcription",
+        "tasks"
+      ],
+      "category": "productivity"
+    },
+    {
+      "name": "save2md",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/save2md"
+      ],
+      "description": "Save articles, X posts, and YouTube transcripts as local Markdown.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Oscar Hong"
+      },
+      "repository": "https://github.com/ohong/skills",
+      "license": "MIT",
+      "keywords": [
+        "markdown",
+        "archive",
+        "transcript"
+      ],
+      "category": "productivity"
+    },
+    {
+      "name": "search-x",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/search-x"
+      ],
+      "description": "Find a remembered X post from fuzzy clues and verify it live.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Oscar Hong"
+      },
+      "repository": "https://github.com/ohong/skills",
+      "license": "MIT",
+      "keywords": [
+        "x",
+        "twitter",
+        "search"
+      ],
+      "category": "productivity"
+    }
+  ]
+}

@@ -1,0 +1,167 @@
+{
+  "repository": "ohong/skills",
+  "skills": [
+    {
+      "name": "billing-audit",
+      "path": "skills/billing-audit",
+      "description": "Audit Vercel and Supabase bills across hobby projects. Trace charges to each project and rank savings by monthly impact and risk.",
+      "installation": "symlink"
+    },
+    {
+      "name": "create-mascot",
+      "path": "skills/create-mascot",
+      "description": "Design an original, expressive mascot for a web project and model it as an editable, animatable 3D asset using Blender MCP in headless mode.",
+      "installation": "symlink"
+    },
+    {
+      "name": "demo-video",
+      "path": "skills/demo-video",
+      "description": "Create a narrated MP4 demo from browser screenshots, low-cost fal.ai text-to-speech, and ffmpeg. Use for still-image product walkthroughs synchronized to narration.",
+      "installation": "symlink"
+    },
+    {
+      "name": "disk-cleanup",
+      "path": "skills/disk-cleanup",
+      "description": "Audit a named project for regenerable caches and agent leftovers, delete approved caches, move uncertain scratch to macOS Trash, and report disk space freed.",
+      "installation": "symlink"
+    },
+    {
+      "name": "distill-taste",
+      "path": "skills/distill-taste",
+      "description": "Deep-research a named person's (or group of people's) public writing, interviews, and talks, then distill their taste into a standalone installable ask-person advisor skill. Use for \"/distill-taste name\", \"make a skill from a person's taste\", \"I want feedback from a person's perspective\", or refreshing an existing ask-* persona. Not for applying an already-installed ask-* skill, and not for private individuals with no public footprint.",
+      "installation": "symlink"
+    },
+    {
+      "name": "draft-tweet",
+      "path": "skills/draft-tweet",
+      "description": "Draft or revise an X post, quote tweet, or reply from a rough idea, notes, or an existing draft. Use when the user wants natural wording, a post in their own voice, or help cutting AI-sounding copy.",
+      "installation": "symlink"
+    },
+    {
+      "name": "draft-zero",
+      "path": "skills/draft-zero",
+      "description": "Interview Oscar in question rounds until there is enough for a rough essay outline seeded with his own sentences. Use when he starts a writing session, says \"let's write\" or \"pick a topic\", faces a blank page, or names an essay idea to develop.",
+      "installation": "symlink"
+    },
+    {
+      "name": "fast-wifi",
+      "path": "skills/fast-wifi",
+      "description": "Diagnose a slow macOS network with the bundled measurement script. Use when the user asks to troubleshoot current Wi-Fi or internet performance.",
+      "installation": "symlink"
+    },
+    {
+      "name": "gdrive-migrate",
+      "path": "skills/gdrive-migrate",
+      "description": "Copy local files to Google Drive with the gdrive CLI, prove the copy, and only then offer to trash the local originals. Encodes saved fast-path defaults (skip iCloud/Photos/Messages/Notes/app data/Trash/sensitive files, auto-push dirty remote git repos to an archive branch, keep local-only repos and personal files, standard verification + restore tests). Use to migrate, archive, or offload a folder, an external or backup volume, or a whole Mac before deleting or erasing it.",
+      "installation": "symlink"
+    },
+    {
+      "name": "motion-video",
+      "path": "skills/motion-video",
+      "description": "Direct and render art-directed films with moving shots, launch teasers, or animated explainers. Use for shot planning, motion, sound, and perceptual review.",
+      "installation": "symlink"
+    },
+    {
+      "name": "name-it",
+      "path": "skills/name-it",
+      "description": "Run a structured brand or product naming and validation process. Use for explicit naming strategy or candidate evaluation, not ordinary code identifiers.",
+      "installation": "symlink"
+    },
+    {
+      "name": "no-ai-slop",
+      "path": "skills/no-ai-slop",
+      "description": "Flag canned or AI-sounding language in a draft, or remove it while preserving the author’s distinctive voice. Use for detection-only reviews and voice-preserving rewrites.",
+      "installation": "symlink"
+    },
+    {
+      "name": "organise",
+      "path": "skills/organise",
+      "description": "Declutter, deduplicate, reorganise, rename and tag a folder, home directory, external drive or cloud drive so everything is easy to find by search. Use to organise or tidy files, clean up Desktop or Downloads, remove duplicates or empty folders, or rename cryptic filenames.",
+      "installation": "symlink"
+    },
+    {
+      "name": "oscar-voice",
+      "path": "skills/oscar-voice",
+      "description": "Write or edit anything published as Oscar Hong, such as a launch post, README, tweet, reply, essay, or application answer. Use when a draft should sound like Oscar rather than a generic assistant.",
+      "installation": "symlink"
+    },
+    {
+      "name": "post-walk",
+      "path": "skills/post-walk",
+      "description": "Turn a walk or commute voice memo into a clean transcript, tasks the agent carries out, and a short list of things for the user to deal with at their desk. Use only when explicitly asked to process a walk memo.",
+      "installation": "symlink"
+    },
+    {
+      "name": "property-walkthrough",
+      "path": "skills/property-walkthrough",
+      "description": "Build a walkable property scene in Blender from floor plans, listing photos, scans, or staging references. Use for first-person architectural reconstruction and virtual property tours.",
+      "installation": "symlink"
+    },
+    {
+      "name": "quarterly-derisk-exercise",
+      "path": "skills/quarterly-derisk-exercise",
+      "description": "Ask Oscar the \"5 questions to de-risk life\" exercise, once a quarter.",
+      "installation": "symlink"
+    },
+    {
+      "name": "save2md",
+      "path": "skills/save2md",
+      "description": "Save articles, X posts or threads, and YouTube transcripts as local Markdown with bundled tools. Use when the user asks to save or archive a URL as Markdown, including paywalled articles.",
+      "installation": "symlink"
+    },
+    {
+      "name": "search-x",
+      "path": "skills/search-x",
+      "description": "Find a specific remembered X post from fuzzy clues and verify it on the live post. Use when exact wording or the author is unknown.",
+      "installation": "symlink"
+    },
+    {
+      "name": "sense-of-style",
+      "path": "skills/sense-of-style",
+      "description": "Shape notes or rough prose into a coherent essay, story, or reader-centered explanation. Use for narrative structure, transitions, reveals, or a Pinker-informed edit.",
+      "installation": "symlink"
+    },
+    {
+      "name": "spring-cleaning",
+      "path": "skills/spring-cleaning",
+      "description": "Diagnose low Mac disk space, plan offloads, audit duplicate checkouts and worktrees, and verify approved recovery. Keep audits and plans read-only.",
+      "installation": "symlink"
+    },
+    {
+      "name": "transcribe-youtube",
+      "path": "skills/transcribe-youtube",
+      "description": "Transcribe a YouTube video through usetranscribe.io and save timestamped Markdown. Use for YouTube transcription or transcript-based summaries and follow-up questions.",
+      "installation": "symlink"
+    },
+    {
+      "name": "video-analysis",
+      "path": "skills/video-analysis",
+      "description": "Analyze local videos with the Gemini API for timestamped summaries, spoken content, visual explanations, critique, and finding specific moments. Use when the user supplies a video file or asks you to inspect one on your computer.",
+      "installation": "symlink"
+    },
+    {
+      "name": "video-editing",
+      "path": "skills/video-editing",
+      "description": "Edit real footage into finished videos with Python, OpenCV, NumPy/SciPy and FFmpeg, no Remotion. Use for cutting montages, cutaways, color grading, animated charts, captions, music mixing and ducking, and sourcing cleared public-domain or stock assets with a licence ledger.",
+      "installation": "symlink"
+    },
+    {
+      "name": "writing-clearly-and-concisely",
+      "path": "skills/writing-clearly-and-concisely",
+      "description": "Use for technical edits, including a single sentence in an operator procedure. Clarify actors, conditions, sequence, and terminology while preserving the mechanism.",
+      "installation": "symlink"
+    },
+    {
+      "name": "writing-for-agents",
+      "path": "skills/writing-for-agents",
+      "description": "Writing documents for agents. Use when creating or editing skills, or modifying AGENTS.md or CLAUDE.md.",
+      "installation": "symlink"
+    },
+    {
+      "name": "writing-with-smart-brevity",
+      "path": "skills/writing-with-smart-brevity",
+      "description": "Use for one-screen leadership updates and decision briefs. Lead with the decision, explain the stakes, rank the evidence, and close with the ask. Also use for explicit Axios-style edits.",
+      "installation": "symlink"
+    }
+  ]
+}
