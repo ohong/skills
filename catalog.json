@@ -8,6 +8,12 @@
       "installation": "symlink"
     },
     {
+      "name": "commit-normalize",
+      "path": "skills/commit-normalize",
+      "description": "Rewrite informal commit messages in the Conventional Commits format.",
+      "installation": "symlink"
+    },
+    {
       "name": "create-mascot",
       "path": "skills/create-mascot",
       "description": "Design an original, expressive mascot for a web project and model it as an editable, animatable 3D asset using Blender MCP in headless mode.",

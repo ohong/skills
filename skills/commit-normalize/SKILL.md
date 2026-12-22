@@ -107,10 +107,14 @@ Common informal patterns and their conventional equivalents:
 | `tests` / `add tests` | `test: add tests for [subject]` |
 | `initial commit` | `chore: initialize project` |
 | `remove unused code` | `refactor: remove unused [what]` |
-| `oops` / `forgot to add` | Amend previous commit instead of creating a new one |
+| `oops` / `forgot to add` | Describe the actual fix; suggest amending, and amend only once the user approves |
 | `PR feedback` / `address comments` | `refactor: [describe the actual change made]` |
 | `v2.1.0` / version-only | `chore(release): bump version to 2.1.0` |
 | `merge branch X` | Keep as merge commit — do not rewrite merge messages |
+
+## Existing commits
+
+Amending or rewording a commit that already exists rewrites history. List the old and new messages and get the user's approval first, and say so if any of those commits are already pushed.
 
 ## Rewriting Process
 
