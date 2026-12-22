@@ -65,7 +65,10 @@ def main():
 
     marketplace = json.loads((ROOT / '.claude-plugin' / 'marketplace.json').read_text())['plugins']
     for plugin in marketplace:
-        if plugin.get('skills') != [f'./skills/{plugin["name"]}'] or plugin['name'] not in dirs:
+        if plugin['name'] == 'skills':  # the all-skills plugin: no list, so skills/ is scanned
+            if 'skills' in plugin or 'version' in plugin:
+                errors.append('marketplace.json: the skills plugin must not set skills or version')
+        elif plugin.get('skills') != [f'./skills/{plugin["name"]}'] or plugin['name'] not in dirs:
             errors.append(f'marketplace.json: {plugin["name"]} should list ./skills/{plugin["name"]}')
 
     tracked = subprocess.run(['git', 'ls-files', 'private'], cwd=ROOT, capture_output=True, text=True).stdout

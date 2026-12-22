@@ -8,6 +8,18 @@
   },
   "plugins": [
     {
+      "name": "skills",
+      "source": "./",
+      "strict": false,
+      "description": "Every skill in ohong/skills. No version, so each commit is an update.",
+      "author": {
+        "name": "Oscar Hong"
+      },
+      "repository": "https://github.com/ohong/skills",
+      "license": "MIT",
+      "category": "workflow"
+    },
+    {
       "name": "distill-taste",
       "source": "./",
       "strict": false,

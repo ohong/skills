@@ -28,6 +28,13 @@ Some skills are also Claude Code plugins: `distill-taste`, `fast-wifi`, `name-it
 /plugin install save2md@ohong-skills
 ```
 
+To get every skill at once, including in Claude cloud sessions, add `ohong/skills` as a marketplace at claude.ai/customize/plugins with **Sync automatically** on, and install `skills`. In Claude Code:
+
+```text
+/plugin marketplace add ohong/skills
+/plugin install skills@ohong-skills
+```
+
 For claude.ai, upload the matching zip from [`bundles/`](bundles/).
 
 ## Skills
