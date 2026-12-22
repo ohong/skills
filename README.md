@@ -88,6 +88,7 @@ For claude.ai, upload the matching zip from [`bundles/`](bundles/).
 | Skill | What it does | Use when |
 |---|---|---|
 | [billing-audit](skills/billing-audit/SKILL.md) | Traces Vercel and Supabase charges to each project and ranks ways to cut the bill | You want to know what your hobby projects cost and where you can save |
+| [commit-normalize](skills/commit-normalize/SKILL.md) | Rewrites informal commit messages as Conventional Commits | You're committing or cleaning up messy commit messages |
 | [post-walk](skills/post-walk/SKILL.md) | Turns a voice memo into a clean transcript, tasks your agent does, and a short list of decisions for you | You're back from a walk with a memo |
 | [quarterly-derisk-exercise](skills/quarterly-derisk-exercise/SKILL.md) | Works through five questions about what could go wrong and what to do now | Once a quarter |
 
