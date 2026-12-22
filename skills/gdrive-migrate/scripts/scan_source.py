@@ -13,6 +13,8 @@ SF_DATALESS = 0x40000000
 
 ALWAYS_SKIP_DIRS = {
     ".Trash",
+    ".Trashes",
+    ".TemporaryItems",
     ".Spotlight-V100",
     ".fseventsd",
     ".DocumentRevisions-V100",
@@ -129,11 +131,60 @@ def is_icloud_placeholder(name: str) -> bool:
 def is_sensitive_path(epath: str, name: str) -> bool:
     if any(pat in name for pat in SENSITIVE_FILE_PATTERNS):
         return True
-    if name.endswith((".pem", ".key", ".p12", ".pfx", ".kdbx")):
+    if name.endswith((".pem", ".p12", ".pfx", ".kdbx")):
         return True
+    if name.endswith(".key"):
+        # Distinguish Apple Keynote (.key = ZIP archive or directory bundle) from private crypto keys
+        try:
+            st = os.lstat(epath)
+            if stat.S_ISDIR(st.st_mode):
+                return False
+            with open(epath, "rb") as f:
+                head = f.read(64)
+            if head.startswith(b"PK\x03\x04"):
+                return False
+            return (b"PRIVATE KEY" in head) or (b"-----BEGIN" in head)
+        except OSError:
+            return True
     if epath.endswith("/.config/op/config"):
         return True
     return False
+
+
+def inspect_time_machine_root(tm_path: str) -> List[dict]:
+    """Metadata-only summary of Backups.backupdb machines/snapshots without walking HFS+ hard links."""
+    machines = []
+    try:
+        entries = sorted(os.scandir(tm_path), key=lambda e: e.name)
+    except OSError as e:
+        return [{"path": tm_path, "error": str(e)}]
+    for entry in entries:
+        if entry.name.startswith(".") or not entry.is_dir(follow_symlinks=False):
+            continue
+        snaps, in_progress, latest_target = [], [], None
+        try:
+            for sub in sorted(os.scandir(entry.path), key=lambda e: e.name):
+                if sub.name == "Latest" and sub.is_symlink():
+                    try:
+                        latest_target = os.readlink(sub.path)
+                    except OSError:
+                        pass
+                elif sub.name.endswith(".inProgress"):
+                    in_progress.append(sub.name)
+                elif not sub.name.startswith(".") and sub.is_dir(follow_symlinks=False):
+                    snaps.append(sub.name)
+        except OSError as e:
+            machines.append({"machine": entry.name, "path": entry.path, "error": str(e)})
+            continue
+        machines.append({
+            "machine": entry.name,
+            "path": entry.path,
+            "snapshot_count": len(snaps),
+            "oldest": snaps[0] if snaps else None,
+            "latest": latest_target or (snaps[-1] if snaps else None),
+            "in_progress": in_progress,
+        })
+    return machines
 
 
 def check_tcc(home: Path) -> Dict[str, str]:
@@ -199,6 +250,7 @@ def scan_tree(root: str, active_exclude: Set[str], fast_profile: bool = False) -
         "errors": [],
         "sensitive_flags": [],
         "git_repos": [],
+        "time_machine_backups": [],
         "top_level": {},
         "large_files": [],
     }
@@ -281,6 +333,10 @@ def scan_tree(root: str, active_exclude: Set[str], fast_profile: bool = False) -
 
     try:
         top_entries = sorted(os.scandir(root), key=lambda e: e.name)
+    except PermissionError as e:
+        hint = "EPERM_NEEDS_REMOVABLE_VOLUMES_OR_FULL_DISK_ACCESS" if root.startswith("/Volumes/") else "EPERM_NEEDS_FULL_DISK_ACCESS"
+        summary["errors"].append({"path": root, "error": f"{hint}: {e}"})
+        return summary
     except OSError as e:
         summary["errors"].append({"path": root, "error": str(e)})
         return summary
@@ -304,6 +360,9 @@ def scan_tree(root: str, active_exclude: Set[str], fast_profile: bool = False) -
             continue
         if stat.S_ISDIR(st.st_mode):
             if name in ALWAYS_SKIP_DIRS or name == ".git":
+                continue
+            if name == "Backups.backupdb":
+                summary["time_machine_backups"].extend(inspect_time_machine_root(entry.path))
                 continue
             if fast_profile and is_home_root and (name in FAST_PROFILE_SKIP_HOME_DIRS or (name.startswith(".") and name not in (".config",))):
                 summary["skipped_fast_profile"].append(entry.path)

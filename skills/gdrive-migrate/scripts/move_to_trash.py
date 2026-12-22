@@ -28,6 +28,11 @@ def move_single_to_trash(src: Path) -> str:
         proc = subprocess.run(["osascript", "-e", script], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=60)
         if proc.returncode == 0 and not src.exists():
             return "~/.Trash (via Finder)"
+        if os.stat(abs_src).st_dev != os.stat(str(Path.home())).st_dev:
+            raise RuntimeError(
+                f"Refusing cross-device move of {abs_src} into ~/.Trash (would copy external volume onto internal disk). "
+                "Use Disk Utility -> Erase to wipe an external volume cleanly."
+            )
         trash_dir = Path.home() / ".Trash"
         trash_dir.mkdir(parents=True, exist_ok=True)
         dest = trash_dir / src.name

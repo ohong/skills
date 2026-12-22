@@ -138,11 +138,34 @@ def snapshot_sqlite_ro(src_db: str, dst_db: str) -> None:
         raise RuntimeError(f"integrity_check failed for snapshot of {src_db}: {result}")
 
 
-def build_tar(root: str, rel_paths: List[str], dst: str, gzip: bool = True, compresslevel: int = 1) -> List[dict]:
-    """Archive exactly rel_paths (relative to root) and check the result against that list.
+class _HashingReader:
+    """Stream-computes a digest in a single source read pass while tarfile reads the file."""
+
+    def __init__(self, fobj, algorithm: str = "sha256"):
+        self._f = fobj
+        self.hasher = hashlib.new(algorithm)
+        self.bytes_read = 0
+
+    def read(self, n: int = -1) -> bytes:
+        buf = self._f.read(n)
+        if buf:
+            self.hasher.update(buf)
+            self.bytes_read += len(buf)
+        return buf
+
+
+def build_tar(
+    root: str,
+    rel_paths: List[str],
+    dst: str,
+    gzip: bool = True,
+    compresslevel: int = 1,
+    verify_hashes: bool = False,
+) -> List[dict]:
+    """Archive exactly rel_paths (relative to root) in a single source read pass and verify on local staging.
 
     Symlinks are stored as links; dataless/.icloud placeholders, sockets, FIFOs and devices raise.
-    Defaults to compresslevel=1 (lossless, 3-5x faster on already-compressed media).
+    Use compresslevel=0 for already-compressed media (photos/videos/audio) and compresslevel=1 for docs/code.
     Returns one row per member: path, type, size, and sha256 for regular files.
     """
     rows = []
@@ -160,14 +183,23 @@ def build_tar(root: str, rel_paths: List[str], dst: str, gzip: bool = True, comp
             if is_dataless(st):
                 raise RuntimeError(f"refusing to read cloud-only placeholder: {full}")
             if stat.S_ISLNK(st.st_mode):
+                ti = tar.gettarinfo(full, arcname=rel)
+                tar.addfile(ti)
                 rows.append({"path": rel, "type": "symlink", "target": os.readlink(full)})
             elif stat.S_ISDIR(st.st_mode):
+                ti = tar.gettarinfo(full, arcname=rel)
+                tar.addfile(ti)
                 rows.append({"path": rel, "type": "dir"})
             elif stat.S_ISREG(st.st_mode):
-                rows.append({"path": rel, "type": "file", "size": st.st_size, "sha256": file_hash(full, "sha256")})
+                ti = tar.gettarinfo(full, arcname=rel)
+                with open(full, "rb") as raw_f:
+                    hr = _HashingReader(raw_f, "sha256")
+                    tar.addfile(ti, fileobj=hr)
+                if hr.bytes_read != st.st_size:
+                    raise RuntimeError(f"{dst}: {rel} changed size while archiving ({hr.bytes_read} != {st.st_size})")
+                rows.append({"path": rel, "type": "file", "size": hr.bytes_read, "sha256": hr.hasher.hexdigest()})
             else:
                 raise RuntimeError(f"unsupported file type: {full}")
-            tar.add(full, arcname=rel, recursive=False)
     with tarfile.open(dst) as tar:
         members = {m.name: m for m in tar.getmembers()}
         for row in rows:
@@ -175,12 +207,15 @@ def build_tar(root: str, rel_paths: List[str], dst: str, gzip: bool = True, comp
             if member is None:
                 raise RuntimeError(f"{dst}: missing member {row['path']}")
             if row["type"] == "file":
-                digest = hashlib.sha256()
-                with tar.extractfile(member) as f:
-                    for buf in iter(lambda: f.read(4 * 1024 * 1024), b""):
-                        digest.update(buf)
-                if digest.hexdigest() != row["sha256"]:
-                    raise RuntimeError(f"{dst}: {row['path']} changed while it was archived")
+                if member.size != row["size"]:
+                    raise RuntimeError(f"{dst}: {row['path']} size mismatch ({member.size} != {row['size']})")
+                if verify_hashes:
+                    digest = hashlib.sha256()
+                    with tar.extractfile(member) as f:
+                        for buf in iter(lambda: f.read(4 * 1024 * 1024), b""):
+                            digest.update(buf)
+                    if digest.hexdigest() != row["sha256"]:
+                        raise RuntimeError(f"{dst}: {row['path']} changed while it was archived")
         if members:
             raise RuntimeError(f"{dst}: unexpected members {sorted(members)[:5]}")
     return rows
@@ -214,7 +249,13 @@ def acquire_gdrive_slot(state_dir: Path, max_slots: int = DEFAULT_MAX_GDRIVE_SLO
 
 
 @contextlib.contextmanager
-def reserve_tmp_budget(state_dir: Path, est_bytes: int, label: str, tmp_root: str = "/tmp"):
+def reserve_tmp_budget(
+    state_dir: Path,
+    est_bytes: int,
+    label: str,
+    tmp_root: str = "/tmp",
+    max_heavy: Optional[int] = None,
+):
     """Cross-process fcntl.flock /tmp reservation ledger preventing TOCTOU SSD exhaustion."""
     lock_path = state_dir / "tmp_budget.lock"
     ledger_path = state_dir / "tmp_budget.json"
@@ -245,8 +286,10 @@ def reserve_tmp_budget(state_dir: Path, est_bytes: int, label: str, tmp_root: st
             min_headroom = min(MIN_TMP_HEADROOM_BYTES, max(10 * 1024**3, int(usage.total * 0.20)))
             active_bytes = sum(v.get("bytes", 0) for v in reservations.values())
             active_heavy = sum(1 for v in reservations.values() if v.get("heavy"))
+            # Scale concurrent heavy archives up to 4 when /tmp has >=100 GiB free so fast uplinks aren't throttled
+            effective_max_heavy = max_heavy if max_heavy is not None else (4 if usage.free >= 100 * 1024**3 else MAX_HEAVY_ARCHIVES)
             can_fit = (usage.free - active_bytes - est_bytes) >= min_headroom
-            heavy_ok = (not is_heavy) or (active_heavy < MAX_HEAVY_ARCHIVES)
+            heavy_ok = (not is_heavy) or (active_heavy < effective_max_heavy)
             if can_fit and heavy_ok:
                 reservations[res_id] = {
                     "pid": os.getpid(),
