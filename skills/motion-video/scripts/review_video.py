@@ -4,6 +4,7 @@ import argparse
 from decimal import Decimal, InvalidOperation
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -35,11 +36,28 @@ def reject_constant(value):
     raise ValueError(f'Invalid JSON number: {value}')
 
 
-def parse_object(text, label):
+def reject_nonfinite(value, label):
+    if isinstance(value, float) and not math.isfinite(value):
+        raise ReviewError(f'{label} contains a non-finite number.')
+    if isinstance(value, dict):
+        for item in value.values():
+            reject_nonfinite(item, label)
+    elif isinstance(value, list):
+        for item in value:
+            reject_nonfinite(item, label)
+
+
+def parse_json(text, label):
     try:
         value = json.loads(text, parse_constant=reject_constant)
     except ValueError:
-        raise ReviewError(f'{label} must be one valid JSON object.') from None
+        raise ReviewError(f'{label} must be one valid JSON value.') from None
+    reject_nonfinite(value, label)
+    return value
+
+
+def parse_object(text, label):
+    value = parse_json(text, label)
     if not isinstance(value, dict):
         raise ReviewError(f'{label} must be a JSON object.')
     return value
@@ -75,12 +93,14 @@ def inventory(paths):
 
 
 def money(value, label):
+    if not isinstance(value, str):
+        raise ReviewError(f'{label} must be a decimal string, not a JSON number.')
     try:
-        number = Decimal(str(value))
+        number = Decimal(value)
     except (InvalidOperation, ValueError):
-        raise ReviewError(f'{label} must be a finite nonnegative decimal number.') from None
+        raise ReviewError(f'{label} must be a finite nonnegative decimal string.') from None
     if not number.is_finite() or number < 0:
-        raise ReviewError(f'{label} must be a finite nonnegative decimal number.')
+        raise ReviewError(f'{label} must be a finite nonnegative decimal string.')
     return number
 
 
@@ -129,17 +149,16 @@ def run_adapter(name, operation, payload):
     if completed.returncode:
         raise ReviewError(
             f'The {operation} adapter {name!r} exited with status {completed.returncode}; no retry was attempted.')
-    try:
-        result = json.loads(completed.stdout, parse_constant=reject_constant)
-    except ValueError:
-        raise ReviewError(f'The {operation} adapter {name!r} did not return one valid JSON value.') from None
+    result = parse_json(completed.stdout, f'The {operation} adapter {name!r} response')
     if not isinstance(result, dict):
         raise ReviewError(f'The {operation} adapter {name!r} must return a JSON object.')
     return result
 
 
 def write_json(path, value):
-    path.write_text(json.dumps(value, indent=2, ensure_ascii=False, allow_nan=False) + '\n', encoding='utf-8')
+    text = json.dumps(value, indent=2, ensure_ascii=False, allow_nan=False)
+    path.write_text(text + '\n', encoding='utf-8')
+    return text
 
 
 def error_message(error):
@@ -233,15 +252,15 @@ def main(argv=None):
                 raise ReviewError('Video files changed after planning; no review was submitted.')
             result = run_adapter(args.provider, 'review', plan)
             validate_result(result, plan)
-        except (ReviewError, OSError, ValueError, TypeError, KeyError) as error:
+            result_text = write_json(output / 'result.json', result)
+        except (ReviewError, OSError, ValueError, TypeError, KeyError, RecursionError) as error:
             message = error_message(error)
             write_json(output / 'result.json', failure_result(plan, output, message))
             print('error: ' + message, file=sys.stderr)
             return 2
-        write_json(output / 'result.json', result)
-        print(json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False))
+        print(result_text)
         return 0
-    except (ReviewError, OSError, ValueError, TypeError, KeyError) as error:
+    except (ReviewError, OSError, ValueError, TypeError, KeyError, RecursionError) as error:
         print('error: ' + error_message(error), file=sys.stderr)
         return 2
 

@@ -49,9 +49,9 @@ Adapters are **executable code, not data**. Inspect them before installing or ru
 [sys.executable, "/absolute/path/to/review_providers/NAME.py", "review"]
 ```
 
-These are subprocess argument lists with `shell=False`, never shell command strings. JSON is sent on stdin and one JSON object is expected on stdout. Adapters inherit the local environment and are not sandboxed. They must read any credentials directly from their own environment, keep diagnostics off stdout, and never put credentials in arguments, JSON, evidence, or logs. Do not put credentials in `--provider-options` or the prompt. The dispatcher does not read provider keys and does not include media bytes or request base64 in its JSON.
+These are subprocess argument lists with `shell=False`, never shell command strings. JSON is sent on stdin and one JSON object is expected on stdout. Every options/adapter JSON parse recursively rejects non-finite floats, including overflow such as `1e999`; NaN/Infinity literals are also rejected. Adapters inherit the local environment and are not sandboxed. They must read any credentials directly from their own environment, keep diagnostics off stdout, and never put credentials in arguments, JSON, evidence, or logs. Do not put credentials in `--provider-options` or the prompt. The dispatcher does not read provider keys and does not include media bytes or request base64 in its JSON.
 
-Raw adapter stdout/stderr is not persisted: it could contain sensitive provider data. A review transport or protocol failure produces a controlled `result.json` with `status: "failed"` and dispatcher error metadata while retaining `plan.json`. Adapters should return safe, provider-specific failure details in a valid result whenever possible.
+Raw adapter stdout/stderr is not persisted verbatim: it could contain sensitive provider data. A valid parsed result, including additional fields and raw `usage`/`metadata`, is written to `result.json` and printed. A review transport, schema, or serialization failure produces a controlled `result.json` with `status: "failed"` and dispatcher error metadata while retaining `plan.json`. Adapters should return safe, provider-specific failure details in a valid result whenever possible.
 
 ### `plan` request
 
@@ -72,9 +72,9 @@ The adapter returns a JSON plan with these required fields:
 - `provider`: nonempty string exactly matching the selected adapter name.
 - `model`: nonempty provider/model identifier string.
 - `limitations`: list of strings describing sampling, perception, compatibility, and other limits.
-- `maximum_reserved_usd`: nonnegative decimal string or number when applicable. It is required for execution; free/local adapters return `0`.
+- `maximum_reserved_usd`: nonnegative decimal string when applicable, such as `"0.722880"`. JSON numbers are rejected rather than coerced through float. It is required for execution; free/local adapters return `"0"`.
 
-Additional plan fields are provider-specific. The dispatcher adds `mode` (`dry-run` or `execute`) and the complete `request` object, then prints or saves that approved plan. It compares the reservation with the approved cap before creating the output directory or calling `review`.
+Additional plan fields are provider-specific. The dispatcher adds `mode` (`dry-run` or `execute`) and the complete `request` object, then prints or saves that approved plan. Money comparisons use exact `Decimal` values parsed directly from the reservation and approved-cap strings. The dispatcher compares the reservation with the approved cap before creating the output directory or calling `review`.
 
 ### `review` request and result
 
