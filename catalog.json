@@ -28,7 +28,7 @@
     {
       "name": "disk-cleanup",
       "path": "skills/disk-cleanup",
-      "description": "Audit a named project for regenerable caches and agent leftovers, delete approved caches, move uncertain scratch to macOS Trash, and report disk space freed.",
+      "description": "Audit a named project for regenerable caches and agent leftovers, audit its Docker/OrbStack containers, images, and volumes read-only, delete approved caches and only exact approved Docker targets, move uncertain scratch to macOS Trash, and report disk space freed.",
       "installation": "symlink"
     },
     {

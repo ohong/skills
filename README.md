@@ -79,7 +79,7 @@ For claude.ai, upload the matching zip from [`bundles/`](bundles/).
 | Skill | What it does | Use when |
 |---|---|---|
 | [spring-cleaning](skills/spring-cleaning/SKILL.md) | Finds what fills a Mac, cleans the items you choose, and measures what you recovered | The Mac is low on disk space |
-| [disk-cleanup](skills/disk-cleanup/SKILL.md) | Audits a project for caches and agent leftovers, deletes approved caches, and trashes scratch | A project has piled up caches, dumps, or stale worktrees |
+| [disk-cleanup](skills/disk-cleanup/SKILL.md) | Audits project caches and Docker/OrbStack resources, deletes approved caches and exact approved Docker targets, and trashes scratch | A project has caches or dumps, or its containers, images, or volumes need a read-only audit |
 | [organise](skills/organise/SKILL.md) | Declutters, deduplicates, renames, and tags a folder or cloud drive using PARA and Work Clean | A folder, drive, Desktop, or Downloads is a mess |
 | [gdrive-migrate](skills/gdrive-migrate/SKILL.md) | Copies a folder, a backup volume, or a whole Mac to Google Drive, verifies the copy, then offers to trash the originals | You're moving local files to Google Drive before deleting or erasing them |
 | [fast-wifi](skills/fast-wifi/SKILL.md) | Measures a slow connection and narrows down the cause | Wi-Fi or internet feels slow on a Mac |
