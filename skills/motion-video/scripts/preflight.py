@@ -29,7 +29,7 @@ TOOLS = [
 
 KEYS = [
     ("FAL_KEY", "no image, video, or TTS generation; captions use local whisper; render motion graphics and real footage only"),
-    ("GEMINI_API_KEY", "no Gemini-based perceptual review (scripts/review_video.py) and no direct-Gemini TTS fallback; TTS goes through Fal"),
+    ("GEMINI_API_KEY", "no standalone Gemini perceptual review (scripts/review_gemini.py) or direct-Gemini TTS fallback; other review adapters and Fal TTS may remain available"),
     ("SUNO_API_KEY", "music from Fal instead: fal-ai/elevenlabs/music via scripts/fal_run.py (needs FAL_KEY), or a licensed track"),
 ]
 
@@ -82,6 +82,7 @@ def main() -> int:
     print(f"{'item'.ljust(width)}  status   detail")
     for name, status, detail in rows:
         print(f"{name.ljust(width)}  {status.ljust(7)}  {detail}")
+    print("\nOptional review adapters: inspected local scripts in scripts/review_providers/; list them with scripts/review_video.py --list (not auto-selected or validated).")
     if fallbacks:
         print("\nFallbacks for missing items:")
         for name, fallback in fallbacks:

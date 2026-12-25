@@ -1,6 +1,6 @@
 # Generation
 
-Read when a beat is marked `source: generate`. All image, video, and music generation goes through Fal with one key (`FAL_KEY`) via `scripts/fal_run.py`, which uploads local files, waits on the queue, downloads the results, and logs the estimated cost to `spend.jsonl`:
+Read when a beat is marked `source: generate`. Choose an approved available provider; the bundled Fal path is one option, not a requirement. When using Fal, `scripts/fal_run.py` uses `FAL_KEY` to upload local files, wait on the queue, download the results, and log the estimated cost to `spend.jsonl`:
 
 ```sh
 uv run scripts/fal_run.py <endpoint-id> --input job.json --out gen/S08 --label S08 --cap-usd 25
