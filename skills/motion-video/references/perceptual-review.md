@@ -96,7 +96,7 @@ Additional result fields are allowed. The dispatcher writes the result as `resul
 
 ## Optional standalone Gemini script
 
-The previous Gemini 4 Neon implementation from `main` at `f6efcad2dcfc06f7bf493dfd19f3980495b70c10` remains available as `scripts/review_gemini.py`, with its retained offline tests at `scripts/tests/test_review_gemini.py`. It is a **standalone optional script**, not a dispatcher adapter and not required by `review_video.py`. Its own CLI, Gemini payload, rate card, and budget ledger are unchanged; its test import alone was renamed. Do not confuse its ledger with the dispatcher's `plan.json`/`result.json` outputs.
+The previous Gemini 4 Neon implementation from `main` at `f6efcad2dcfc06f7bf493dfd19f3980495b70c10` remains available as `scripts/review_gemini.py`, with its retained offline tests at `scripts/tests/test_review_gemini.py`. It is a **standalone optional script**, not a dispatcher adapter and not required by `review_video.py`. Its own CLI, Gemini payload, rate card, and budget ledger are unchanged; its test import alone was renamed. Do not confuse its ledger with the dispatcher's `plan.json`/`result.json` outputs. See the [optional standalone Gemini review guide](gemini-review.md) for the detailed Neon operating instructions.
 
 Gemini eligibility, live compatibility, actual audio perception, and usefulness remain unverified. The retained tests mock provider responses and do not establish provider access. No live/provider validation is implied by the neutral dispatcher.
 
