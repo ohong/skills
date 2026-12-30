@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Check that skills/, catalog.json, the README index, and the marketplace agree. Run before committing."""
+import argparse
 import json
 import re
 import subprocess
@@ -34,6 +35,10 @@ def ignored(paths):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--owns', metavar='NAME', help='Require this public skill to belong to ohong/skills')
+    parser.add_argument('--peer-catalog', type=Path, help='Check for conflicts with ohong/ostack/catalog.json')
+    args = parser.parse_args()
     errors = []
     dirs = sorted(path.parent.name for path in (ROOT / 'skills').glob('*/SKILL.md'))
     for name in dirs:
@@ -47,8 +52,23 @@ def main():
     stray = [p.name for p in (ROOT / 'skills').iterdir() if p.is_dir() and not (p / 'SKILL.md').is_file()]
     errors += [f'skills/{name}/: no SKILL.md' for name in stray]
 
-    catalog = json.loads((ROOT / 'catalog.json').read_text())['skills']
+    source = json.loads((ROOT / 'catalog.json').read_text())
+    if source['repository'] != 'ohong/skills':
+        errors.append('Expected ohong/skills in catalog.json')
+    catalog = source['skills']
     names = [item['name'] for item in catalog]
+    if args.peer_catalog:
+        try:
+            peer = json.loads(args.peer_catalog.read_text())
+            if peer['repository'] != 'ohong/ostack':
+                errors.append('Expected the ohong/ostack catalog')
+            overlap = set(names).intersection(item['name'] for item in peer['skills'])
+            if overlap:
+                errors.append('Also registered in ohong/ostack: ' + ', '.join(sorted(overlap)))
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            errors.append(f'Cannot check the ohong/ostack catalog: {exc}')
+    if args.owns is not None and args.owns not in names:
+        errors.append(f'{args.owns!r} is absent from ohong/skills. Check ohong/ostack before editing.')
     errors += [f'catalog.json: {item["name"]} path should be skills/{item["name"]}'
                for item in catalog if item['path'] != f'skills/{item["name"]}']
     if sorted(names) != dirs:

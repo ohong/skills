@@ -2,13 +2,15 @@
 
 I keep these skills for work I do more than once, from finding a half-remembered X post to turning a voice memo into a draft. They work with Claude Code, Codex, and any agent that reads `SKILL.md` files. Each skill lives in `skills/<name>/`; read its `SKILL.md` before installing it. My software engineering skills live in [ostack](https://github.com/ohong/ostack).
 
+## Which repository owns a skill?
+
+Look up the exact name in [this catalog](catalog.json) and [ohong/ostack](https://github.com/ohong/ostack/blob/main/catalog.json). Use the matching catalog’s `repository` and the entry’s `path` for edits, branches and pull requests. For example, `motion-video` and its review adapters belong here. `explainer-video` belongs in `ohong/ostack`. [Check ownership before editing](#maintaining).
+
 ## Install
 
-Clone the repository, preview the links, then install.
+Reuse your existing source checkout after verifying its origin. If you need a first checkout, run `git clone https://github.com/ohong/skills.git ~/dev/skills`. From the checkout, preview the links and install.
 
 ```sh
-git clone https://github.com/ohong/skills.git
-cd skills
 python3 scripts/link-skills.py --dry-run
 python3 scripts/link-skills.py
 ```
@@ -108,6 +110,14 @@ private/            git-ignored personal and staging skills, listed in catalog.l
 
 ## Maintaining
 
+Before editing and again before opening a PR, match `git remote get-url origin` and the PR destination to the catalog owner. Edit the source checkout. Treat installed links, generated bundles and old migration notes as consumers or history. Run this check from the intended checkout with a current copy of the other catalog. Substitute the skill name and peer path.
+
+```sh
+python3 scripts/check.py --owns motion-video --peer-catalog ~/dev/ostack/catalog.json
+```
+
+The check rejects missing names, a mislabeled catalog and names registered in both. If you lack a local peer, inspect the linked catalog before proceeding. Stop on conflicting claims. Coordinate transfers across both repositories and verify links before retiring the old source.
+
 To add, rename, or remove a skill, change `skills/<name>/`, `catalog.json`, and the table above together. If the skill has a plugin entry or a bundle, update `.claude-plugin/marketplace.json` too, and rebuild bundles with `uv run python scripts/skill-bundles.py --write`. Before committing, run both checks:
 
 ```sh
@@ -117,7 +127,7 @@ uv run python scripts/skill-bundles.py
 
 New or unfinished skills start in `private/<name>/` with an entry in `catalog.local.json`, and install with `python3 scripts/link-skills.py --include-local`. Nothing under `private/` reaches GitHub. To publish one, move it to `skills/<name>/`, add it to `catalog.json` and the index, and remove it from `catalog.local.json`.
 
-Skills belong here when they're non-engineering workflows for life, knowledge work, and productivity. Engineering workflows go in [ostack](https://github.com/ohong/ostack), and skills tied to one app stay in that app's repository. Third-party skills keep their original source and license.
+For a new name absent from both catalogs, general writing, research, media, productivity and Mac maintenance go here. Reusable software engineering and product development workflows go in [ostack](https://github.com/ohong/ostack). Project-specific skills stay in their project. Third-party skills keep their original source and license.
 
 When skills move, retarget installed links instead of reinstalling:
 
