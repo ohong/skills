@@ -6,11 +6,11 @@
 """Generic Fal queue client: upload @paths, submit, poll, download media, log spend.
 
     uv run scripts/fal_run.py ENDPOINT_ID --input input.json|'{"json":...}' --out DIR
-        [--label S08] [--est-usd 0.4] [--spend-log spend.jsonl] [--cap-usd 25] [--timeout 1800]
+        --execute --spend-log PATH --cap-usd USD [--label S08] [--est-usd USD] [--timeout 1800]
 
 Any string value in the input that starts with "@" is a local path: it is uploaded
 and replaced with the hosted URL. Writes DIR/result.json, downloads every media URL
-found in the result into DIR, appends one line to the spend log, and prints a JSON
+found in the result into DIR, reserves one line in the spend log, and prints a JSON
 summary to stdout. Reads FAL_KEY from the environment (never printed).
 """
 from __future__ import annotations
@@ -24,9 +24,11 @@ import re
 import sys
 import time
 import urllib.request
-from datetime import datetime, timezone
+from decimal import Decimal, ROUND_UP
 from pathlib import Path
 from typing import Any
+
+import spend
 
 PRICES_PATH = Path(__file__).resolve().parent.parent / "references" / "prices.json"
 MEDIA_EXT = {"audio/wav": ".wav", "audio/x-wav": ".wav", "audio/mpeg": ".mp3",
@@ -49,8 +51,8 @@ def _to_number(value: Any) -> float | None:
     if isinstance(value, (int, float)):
         return float(value)
     if isinstance(value, str):
-        m = re.search(r"\d+(?:\.\d+)?", value)
-        return float(m.group()) if m else None
+        m = re.fullmatch(r"(\d+(?:\.\d+)?)\s*s?", value.strip())
+        return float(m[1]) if m else None
     return None
 
 
@@ -83,7 +85,7 @@ def estimate_usd(endpoint: str, payload: dict, prices_path: Path = PRICES_PATH) 
     if unit == "per_second":
         qty = _to_number(payload.get("duration"))
     elif unit == "per_image":
-        qty = _to_number(payload.get("num_images")) or 1.0
+        qty = _to_number(payload.get("num_images", 1))
     elif unit == "per_1k_chars":
         text = payload.get("prompt")
         qty = len(text) / 1000 if isinstance(text, str) else None
@@ -91,29 +93,10 @@ def estimate_usd(endpoint: str, payload: dict, prices_path: Path = PRICES_PATH) 
             qty = sum(len(str(t.get("text", ""))) for t in payload["turns"] if isinstance(t, dict)) / 1000
     else:
         qty = None
-    return None if qty is None else round(rate * qty, 5)
-
-
-def spent_so_far(spend_log: Path) -> float:
-    total = 0.0
-    if not spend_log.exists():
-        return total
-    for line in spend_log.read_text().splitlines():
-        if not line.strip():
-            continue
-        try:
-            value = json.loads(line).get("est_usd")
-        except ValueError:
-            raise FalRunError(f"{spend_log} has a line that is not JSON: {line[:80]}")
-        if isinstance(value, (int, float)):
-            total += value
-    return total
-
-
-def append_spend(spend_log: Path, row: dict) -> None:
-    spend_log.parent.mkdir(parents=True, exist_ok=True)
-    with spend_log.open("a") as fh:
-        fh.write(json.dumps(row) + "\n")
+    if qty is None:
+        return None
+    price = Decimal(str(rate)) * spend.amount(qty, unit)
+    return float(price.quantize(Decimal("0.000001"), rounding=ROUND_UP))
 
 
 # ---------------------------------------------------------------- input / output
@@ -179,29 +162,28 @@ def download_media(result: Any, out_dir: Path) -> list[str]:
 
 # ---------------------------------------------------------------- main entry
 def run(endpoint: str, payload: dict, out_dir: Path, label: str | None = None,
-        est_usd: float | None = None, spend_log: Path = Path("spend.jsonl"),
-        timeout: float = 1800, cap_usd: float | None = None) -> dict:
+        est_usd: float | None = None, spend_log: Path | None = None,
+        timeout: float = 1800, cap_usd: float | None = None, *, execute: bool = False) -> dict:
     """Run one Fal call. Returns {endpoint, request_id, files, est_usd, result}."""
+    if not execute:
+        raise FalRunError("Paid submissions require --execute")
+    price = estimate_usd(endpoint, payload)
+    if est_usd is None:
+        est_usd = price
+    elif price is not None and est_usd < price:
+        raise FalRunError("--est-usd is below the calculated cost")
     if not os.environ.get("FAL_KEY"):
         raise FalRunError("FAL_KEY is not set")
-    import fal_client  # local import so --help works without the dependency
+    import fal_client
 
-    if est_usd is None:
-        est_usd = estimate_usd(endpoint, payload)
-    if est_usd is None:
-        log("warning: no cost estimate (no --est-usd and no matching price); logging est_usd null")
-    spent = spent_so_far(spend_log)
-    if cap_usd is not None and spent + (est_usd or 0) > cap_usd:
-        raise FalRunError(f"cap exceeded: spent ${spent:.4f} + this call ${est_usd or 0:.4f} > cap ${cap_usd:.2f}")
-
-    out_dir.mkdir(parents=True, exist_ok=True)
-    payload = resolve_uploads(payload, fal_client)
-    handle = fal_client.submit(endpoint, arguments=payload)
-    request_id = handle.request_id
-    log(f"submitted {endpoint} request_id={request_id}")
-    row = {"timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"), "endpoint": endpoint,
-           "label": label, "request_id": request_id, "est_usd": est_usd, "status": "ok"}
+    reservation = spend.reserve(spend_log, cap_usd, est_usd, endpoint, label)
     try:
+        out_dir.mkdir(parents=True, exist_ok=True)
+        payload = resolve_uploads(payload, fal_client)
+        handle = fal_client.submit(endpoint, arguments=payload)
+        request_id = handle.request_id
+        spend.update(spend_log, reservation, "submitted", request_id=request_id)
+        log(f"submitted {endpoint} request_id={request_id}")
         deadline = time.monotonic() + timeout
         seen_logs = 0
         last = None
@@ -227,13 +209,11 @@ def run(endpoint: str, payload: dict, out_dir: Path, label: str | None = None,
         (out_dir / "result.json").write_text(json.dumps(result, indent=2))
         files = download_media(result, out_dir)
     except BaseException as exc:
-        row["status"] = "failed"
-        row["error"] = str(exc)[:300]
-        append_spend(spend_log, row)
+        spend.update(spend_log, reservation, "failed-or-ambiguous")
         if isinstance(exc, (FalRunError, KeyboardInterrupt)):
             raise
         raise FalRunError(f"{endpoint} failed: {str(exc)[:400]}") from exc
-    append_spend(spend_log, row)
+    spend.update(spend_log, reservation, "ok")
     return {"endpoint": endpoint, "request_id": request_id, "files": files, "est_usd": est_usd, "result": result}
 
 
@@ -249,20 +229,18 @@ def load_input(arg: str) -> dict:
 
 
 def main() -> int:
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("endpoint")
     p.add_argument("--input", required=True, help="path to a JSON file, or an inline JSON object")
     p.add_argument("--out", required=True, type=Path)
     p.add_argument("--label")
-    p.add_argument("--est-usd", type=float)
-    p.add_argument("--spend-log", type=Path, default=Path("spend.jsonl"))
-    p.add_argument("--cap-usd", type=float, help="refuse if logged spend plus this call would exceed the cap")
+    spend.add_arguments(p)
     p.add_argument("--timeout", type=float, default=1800)
     args = p.parse_args()
     try:
         res = run(args.endpoint, load_input(args.input), args.out, args.label, args.est_usd,
-                  args.spend_log, args.timeout, args.cap_usd)
-    except FalRunError as exc:
+                  args.spend_log, args.timeout, args.cap_usd, execute=args.execute)
+    except (FalRunError, spend.BudgetError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     except Exception as exc:  # fal_client errors: fail noisily, without echoing the payload

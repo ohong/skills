@@ -16,13 +16,13 @@ When this environment cannot hear the track, use [the perceptual-review guide](p
 
 ## Generated music with Suno
 
-Use Suno for the background bed when no cleared track fits. Write the music brief from the edit, not from the genre: tempo that matches the cutting rhythm, where the energy rises and resolves, and which beats must stay quiet under narration. Always request an instrumental for narrated films, since lyrics fight the voice.
+If the user authorizes Suno, write the music brief from the edit, not from the genre: tempo that matches the cutting rhythm, where the energy rises and resolves, and which beats must stay quiet under narration. Always request an instrumental for narrated films, since lyrics fight the voice.
 
 ```sh
-uv run scripts/suno.py --prompt "sparse felt piano and low strings, 84 bpm, slow build from 0:20, resolves softly at the end, no drums until the last third" --instrumental --out music/bed
+uv run scripts/suno.py --prompt "sparse felt piano and low strings, 84 bpm, slow build from 0:20, resolves softly at the end, no drums until the last third" --instrumental --out music/bed --execute --spend-log "$ledger" --cap-usd "$cap" --est-usd "$estimate"
 ```
 
-Suno returns two candidates per request; audition both against the animatic and keep the one that leaves room for the voice. Generated tracks rarely end exactly where the film does, so cut to a phrase boundary and shape the tail with a fade, or generate at the target length and extend if needed. Record the Suno clip ID and plan terms in `assets.md`. If `SUNO_API_KEY` is missing, fall back to a Fal music model through `scripts/fal_run.py` (see [generation](generation.md)) or a cleared library track.
+Suno returns two candidates per request; audition both against the animatic and keep the one that leaves room for the voice. Generated tracks rarely end exactly where the film does, so cut to a phrase boundary and shape the tail with a fade, or generate at the target length and extend if needed. Record the Suno clip ID and plan terms in `assets.md`. If the key is missing, use a cleared track.
 
 Duck music under speech with a sidechain rather than a flat volume cut, so it breathes back up between sentences:
 
@@ -36,14 +36,10 @@ Prefer the user's cleared library or an appropriate free/licensed resource. Pixa
 
 In `assets.md`, record title/creator, source page, local filename, retrieval date, license or receipt, attribution requirements, allowed use, and the shots using it. Record any Content ID notices encountered for music. Keep references as study material; do not rip their soundtracks into a new commercial video. Use direct authorized downloads or available asset tools; do not invent a Pixabay API or bypass an access block.
 
-## Budget requests must be concrete
+## Generation budget
 
-Fal and Suno calls within an approved provider scope and cap can proceed; they need the itemized estimate in `brief.md` and a line in `spend.jsonl`. This section covers everything else: buying a stock asset, adding a new paid provider, or going over the cap.
+For approved Fal, narration and Suno jobs, set `ledger` to one shared absolute path to `spend.jsonl` and `cap` to the approved USD total. Use one submission host if workers cannot share a file lock. Supply a conservative per-job `--est-usd` for Suno or an unpriced endpoint. Narration reserves per beat.
 
-Complete the brief, candidate research, and a free rough proof first whenever possible. Propose a purchase only if the candidate is likely to improve a named weak point in the film. Cite the currently verified price; do not turn an illustrative budget into authorization.
+The cap limits estimates. Check provider rates and reconcile unknown charges before continuing. Interrupted jobs keep their reservations. Video review uses a [separate ledger](perceptual-review.md).
 
-A useful request is: “The reveal at 6–8s needs a more tactile sound than the free candidates. [Asset/source] costs $X under [license]. May I spend up to $Y total for this film? The cap includes [fees/calls/iterations]. The fallback is [specific free option].” For a new API also explain what access is needed, what content is sent, the expected number of calls, and how the cost stops at the cap. Never ask the user to paste secrets into chat.
-
-Prefer a one-off asset or capped usage over a subscription unless recurring value is clear. Approval applies to the stated provider/resource, purpose, and ceiling. Track actual spend against the approved cap; do not assume unused budget can fund unrelated resources. Ask again before exceeding it or adding a subscription/new purpose. If approval is pending, continue the parts of the film that do not depend on it. If declined, make the strongest available version and disclose only material compromises.
-
-No budget is required merely to brainstorm or inspect available local tools. Do not add paid services as a ritual step or recommend a tool solely because it is fashionable.
+For a new provider or purchase, show the improvement, files sent, current price, total including retries and the free fallback. Continue unpaid work while approval is pending.

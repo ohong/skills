@@ -16,11 +16,10 @@ against a live account (no key was available when this was written).
 
 Usage:
   uv run scripts/suno.py --prompt "sparse felt piano, 84 bpm" --instrumental \
-      --duration 90 --out music/bed --spend-log spend.jsonl
+      --duration 90 --out music/bed --execute --spend-log PATH --cap-usd USD --est-usd USD
 Writes music/bed-1.mp3, music/bed-2.mp3 and music/bed.result.json.
 """
 import argparse
-import datetime as dt
 import json
 import os
 import sys
@@ -28,13 +27,8 @@ import time
 import urllib.error
 import urllib.request
 
-FALLBACK = (
-    "SUNO_API_KEY is not set, so no Suno request was made.\n"
-    "Use the Fal music model instead:\n"
-    "  uv run scripts/fal_run.py fal-ai/elevenlabs/music --input "
-    "'{\"prompt\":\"...\",\"music_length_ms\":90000,\"force_instrumental\":true}' --out music/bed\n"
-    "or use a cleared library track."
-)
+import spend
+
 DUMMY_CALLBACK = "https://example.com/noop"  # required by the API; we poll instead
 FAILED = {"CREATE_TASK_FAILED", "GENERATE_AUDIO_FAILED", "CALLBACK_EXCEPTION", "SENSITIVE_WORD_ERROR"}
 
@@ -104,7 +98,7 @@ def download(url, dest):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(description=__doc__, allow_abbrev=False, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--prompt", required=True)
     ap.add_argument("--style")
     ap.add_argument("--title")
@@ -112,32 +106,31 @@ def main():
     ap.add_argument("--model", default="V6")
     ap.add_argument("--duration", type=int, help="seconds, 10-360; forces custom mode")
     ap.add_argument("--out", required=True, help="output prefix, e.g. music/bed")
-    ap.add_argument("--spend-log", help="append a JSON line to this file (e.g. spend.jsonl)")
+    spend.add_arguments(ap)
     ap.add_argument("--timeout", type=int, default=600, help="poll timeout in seconds")
     a = ap.parse_args()
 
+    if not a.execute:
+        ap.error("Paid submissions require --execute")
     key = os.environ.get("SUNO_API_KEY")
     if not key:
-        print(FALLBACK, file=sys.stderr)
-        sys.exit(2)
+        die("SUNO_API_KEY is not set", 2)
     if a.duration is not None and not 10 <= a.duration <= 360:
         die("--duration must be 10-360 seconds")
     base = os.environ.get("SUNO_API_BASE", "https://api.sunoapi.org").rstrip("/")
 
     payload = build_payload(a)
+    try:
+        reservation = spend.reserve(a.spend_log, a.cap_usd, a.est_usd, "suno", a.title)
+    except spend.BudgetError as exc:
+        die(str(exc))
     resp = request("POST", f"{base}/api/v1/generate", key, payload)
     task_id = (resp.get("data") or {}).get("taskId")
     if not task_id:
         die(f"no taskId in response: {json.dumps(resp)[:300]}")
     print(f"task {task_id} submitted; polling (timeout {a.timeout}s)", file=sys.stderr)
 
-    if a.spend_log:  # log at submit time: the credits are spent even if polling later fails
-        with open(a.spend_log, "a") as f:
-            f.write(json.dumps({
-                "timestamp": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-                "endpoint": "suno", "label": a.title or a.prompt[:60],
-                "task_id": task_id, "est_usd": None}) + "\n")
-
+    spend.update(a.spend_log, reservation, "submitted", task_id=task_id)
     deadline = time.time() + a.timeout
     while True:
         r = request("GET", f"{base}/api/v1/generate/record-info?taskId={task_id}", key)
@@ -168,6 +161,7 @@ def main():
         print(f"{dest}  {t.get('duration')}s  id={t.get('id')}")
     with open(f"{a.out}.result.json", "w") as f:
         json.dump({"task_id": task_id, "request": payload, "files": files, "response": data}, f, indent=2)
+    spend.update(a.spend_log, reservation, "ok")
     print(f"result: {a.out}.result.json")
 
 

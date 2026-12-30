@@ -2,18 +2,17 @@
 """Plan an optional Gemini video review; network requires explicit execution and budget arguments."""
 import argparse
 import base64
-from contextlib import contextmanager
 from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation
-import fcntl
 import hashlib
 import json
 import os
 from pathlib import Path
-import tempfile
 import urllib.error
 import urllib.request
 import uuid
+
+from spend import atomic_write, locked_ledger
 
 MODEL = 'gemini-2.5-pro'
 API = 'https://generativelanguage.googleapis.com/v1beta/models/' + MODEL
@@ -160,30 +159,7 @@ def prepare(args):
 
 
 def atomic_json(path, value):
-    fd, name = tempfile.mkstemp(prefix='.' + path.name + '.', dir=path.parent)
-    try:
-        with os.fdopen(fd, 'w', encoding='utf-8') as file:
-            json.dump(value, file, indent=2, ensure_ascii=False, allow_nan=False)
-            file.write('\n'); file.flush(); os.fsync(file.fileno())
-        os.replace(name, path)
-        directory = os.open(path.parent, os.O_RDONLY)
-        try:
-            os.fsync(directory)
-        finally:
-            os.close(directory)
-    finally:
-        if os.path.exists(name):
-            os.unlink(name)
-
-
-@contextmanager
-def locked_ledger(path):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    # A stable sidecar lock survives atomic replacement of the ledger itself.
-    fd = os.open(str(path) + '.lock', os.O_CREAT | os.O_RDWR, 0o600)
-    with os.fdopen(fd, 'a') as lock:
-        fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
-        yield
+    atomic_write(path, json.dumps(value, indent=2, ensure_ascii=False, allow_nan=False) + '\n')
 
 
 def validate_ledger(value):
@@ -319,7 +295,7 @@ def execute(args, plan, payload, count_payload):
 
 
 def parser():
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     p.add_argument('videos', nargs='+', type=Path)
     p.add_argument('--prompt-file', type=Path)
     p.add_argument('--fps', type=float, default=4)

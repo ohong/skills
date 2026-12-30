@@ -1,9 +1,9 @@
 # Generation
 
-Read when a beat is marked `source: generate`. All image, video, and music generation goes through Fal with one key (`FAL_KEY`) via `scripts/fal_run.py`, which uploads local files, waits on the queue, downloads the results, and logs the estimated cost to `spend.jsonl`:
+For approved Fal jobs, use the shared [generation budget](sound-and-budget.md). The client uploads local inputs, submits the job and downloads the result.
 
 ```sh
-uv run scripts/fal_run.py <endpoint-id> --input job.json --out gen/S08 --label S08 --cap-usd 25
+uv run scripts/fal_run.py <endpoint-id> --input job.json --out gen/S08 --label S08 --execute --spend-log "$ledger" --cap-usd "$cap"
 ```
 
 Any input value that starts with `@` is treated as a local file and uploaded first, so `"image_urls": ["@refs/host-sheet.png"]` works. Check an endpoint's exact inputs at `https://fal.ai/api/openapi/queue/openapi.json?endpoint_id=<endpoint-id>` before the first call, since models change their schemas. Prices are in [prices.json](prices.json); confirm them on the model page before a large batch.
