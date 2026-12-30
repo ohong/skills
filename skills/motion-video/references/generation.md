@@ -1,6 +1,6 @@
 # Generation
 
-For approved Fal jobs, use the shared [generation budget](sound-and-budget.md). The client uploads local inputs, submits the job and downloads the result.
+Read when a beat is marked `source: generate`. All image, video, and music generation goes through Fal with one key (`FAL_KEY`) via `scripts/fal_run.py`, which uploads local files, waits on the queue, downloads the results, and logs the estimated cost to `spend.jsonl`:
 
 ```sh
 uv run scripts/fal_run.py <endpoint-id> --input job.json --out gen/S08 --label S08 --execute --spend-log "$ledger" --cap-usd "$cap"

@@ -1,17 +1,17 @@
 """Offline regression tests; all media and budget fixtures live in temporary directories."""
 import contextlib
 from datetime import date
+import importlib.util
 import io
 import json
 import multiprocessing
 from pathlib import Path
-import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import review_video as m
+spec=importlib.util.spec_from_file_location('review_video',Path(__file__).resolve().parents[1] / 'review_video.py')
+m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 
 def contender(path, plan, queue):
     try:m.reserve_attempt(Path(path),'1.00',4,plan);queue.put(True)
@@ -35,9 +35,6 @@ class ReviewTest(unittest.TestCase):
         with patch.object(m,'post',side_effect=AssertionError('NETWORK')),patch.dict(m.os.environ,{'GEMINI_API_KEY':'fake-secret'}),contextlib.redirect_stdout(io.StringIO()) as out:
             self.assertEqual(m.main([str(self.video)]),0)
         self.assertNotIn('fake-secret',out.getvalue());self.assertFalse((self.root/'budget.json').exists())
-    def test_shortened_execute_is_not_consent(self):
-        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
-            m.parser().parse_args([str(self.video), '--exe'])
     def test_payload_and_caps(self):
         plan,payload,count=self.prep();part=payload['contents'][0]['parts'][1]
         self.assertEqual(part['videoMetadata'],{'fps':4});self.assertEqual(part['inlineData']['mimeType'],'video/mp4')

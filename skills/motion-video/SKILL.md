@@ -13,7 +13,7 @@ Record the subject, viewer, desired effect, destination, requested cuts, and vis
 
 ## 1. Preflight
 
-Run `uv run scripts/preflight.py` (paths are relative to this skill directory). It reports which tools and keys exist without printing secret values. Resolve missing tools that the selected production path needs. Continue with available alternatives.
+Run `uv run scripts/preflight.py` (paths are relative to this skill directory). It reports which tools and keys exist without printing secret values. Use built-in tools by default. For approved external generation, share one [spend log](references/sound-and-budget.md#generation-budget) across workers.
 
 ## 2. Pipeline
 
@@ -36,7 +36,7 @@ Skip stages the brief doesn't need (a silent teaser has no voice or captions sta
 
 - **Truth.** Don't fabricate testimonials, metrics, integrations, or product behavior. Generated imagery can illustrate an idea, but it never stands in for a product's real UI. Real footage must be Creative Commons or otherwise cleared, with an entry in `assets.md`.
 - **Consistency.** Every generated image or shot that shows a recurring subject receives that subject's reference sheet. Regenerate a shot that drifts off-model instead of excusing it.
-- **Spending.** Start with the host's built-in tools. External generation requires approval for the provider and cap. Share one [spend log](references/sound-and-budget.md) across workers.
+- **Spending.** Fal and Suno calls cost money. Put an itemized estimate in `brief.md` before the animatic and again before shot generation. Use the approved budget and scope. With no authorized spend, complete the unpaid work and present the estimate before submitting paid jobs. `scripts/fal_run.py` and `scripts/suno.py` log every call to `spend.jsonl`.
 - **ffmpeg does the manipulation.** Trims, scales, reframes, concatenation, mixing, loudness, and caption burn-in go through ffmpeg, directly or through the scripts here.
 - **Delegation.** Scoped work (one scene's motion graphics, the footage search, the sound pass) can go to user-requested subagents with the brief, the shot contract, and file boundaries. You keep the concept, the copy, the shot order, and the final selection, and you inspect everything you use.
 

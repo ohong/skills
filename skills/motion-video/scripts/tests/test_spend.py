@@ -120,12 +120,19 @@ class SpendTest(unittest.TestCase):
         self.assertEqual(self.events.read_text().splitlines(), ['upload', 'submit'])
 
     def test_corrupt_or_unpriced_history_is_preserved(self):
-        for line in ('{', '[]', '{}', '{"est_usd":true}', '{"est_usd":null}', '{"est_usd":-2}',
+        for line in ('', ' \n', '{', '[]', '{}', '{"est_usd":true}', '{"est_usd":null}', '{"est_usd":-2}',
                      '{"est_usd":NaN}', '{"est_usd":0.01,"cap_usd":0}'):
             self.log.write_text(line)
             self.assertIn('Reconcile', self.cli(self.fal + ['--execute', *self.budget]))
             self.assertEqual(self.log.read_text(), line)
         self.assertEqual(self.events.read_text(), '')
+
+    def test_a_lost_ledger_never_resets_the_cap(self):
+        self.cli(self.fal + ['--execute', *self.budget], ok=True)
+        self.log.unlink()
+        self.assertIn('missing spend log', self.cli(self.suno + ['--execute', *self.budget]))
+        self.assertFalse(self.log.exists())
+        self.assertEqual(self.events.read_text().splitlines(), ['upload', 'submit'])
 
     def test_shared_log_serializes_simultaneous_reservations(self):
         start = threading.Barrier(3, timeout=5)

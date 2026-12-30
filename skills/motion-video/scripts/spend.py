@@ -36,7 +36,7 @@ def locked_ledger(path):
     fd = os.open(str(path) + '.lock', os.O_CREAT | os.O_RDWR, 0o600)
     with os.fdopen(fd, 'a') as lock:
         fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
-        yield
+        yield lock
 
 
 class BudgetError(ValueError):
@@ -59,7 +59,8 @@ def amount(value, name):
 @contextmanager
 def transactions(path):
     path = path.expanduser().resolve()
-    with locked_ledger(path):
+    with locked_ledger(path) as lock:
+        initialized = os.fstat(lock.fileno()).st_size > 0
         rows = []
         if path.exists():
             for number, line in enumerate(path.read_text().splitlines(), 1):
@@ -73,8 +74,17 @@ def transactions(path):
                 except (KeyError, TypeError, ValueError, OverflowError):
                     raise BudgetError(f'Reconcile unknown or invalid spend in {path} line {number}') from None
                 rows.append(row)
+            if not rows:
+                raise BudgetError(f'Reconcile empty spend log at {path}')
+        elif initialized:
+            raise BudgetError(f'Reconcile missing spend log at {path}')
         yield rows
         atomic_write(path, ''.join(json.dumps(row, allow_nan=False) + '\n' for row in rows))
+        # A lost ledger must not silently reset a project budget on the next worker.
+        if not initialized:
+            lock.write('initialized\n')
+            lock.flush()
+            os.fsync(lock.fileno())
 
 
 def reserve(path, cap_usd, est_usd, endpoint, label):
