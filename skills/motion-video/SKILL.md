@@ -1,6 +1,6 @@
 ---
 name: motion-video
-description: Direct and render art-directed films with moving shots, launch teasers, or animated explainers. Use for shot planning, motion, sound, and perceptual review.
+description: Direct and render art-directed films with moving shots, launch teasers, or animated explainers. Use for shot planning, motion, sound, and budgeted generation or review.
 ---
 
 # Motion Video
@@ -13,7 +13,7 @@ Record the subject, viewer, desired effect, destination, requested cuts, and vis
 
 ## 1. Preflight
 
-Run `uv run scripts/preflight.py` (paths are relative to this skill directory). It reports which tools and keys exist without printing secret values. Resolve missing tools that the selected production path needs. Continue with available alternatives.
+Run `uv run scripts/preflight.py` (paths are relative to this skill directory). It reports which tools and keys exist without printing secret values. Use built-in tools by default. For approved external generation, share one [spend log](references/sound-and-budget.md#generation-budget) across workers.
 
 ## 2. Pipeline
 

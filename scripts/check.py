@@ -31,6 +31,8 @@ def ignored(paths):
         return set()
     result = subprocess.run(['git', 'check-ignore', '--stdin'], cwd=ROOT, input='\n'.join(paths),
                             capture_output=True, text=True)
+    if result.returncode not in (0, 1):
+        sys.exit(result.stderr)
     return set(result.stdout.splitlines())
 
 
@@ -91,7 +93,7 @@ def main():
         elif plugin.get('skills') != [f'./skills/{plugin["name"]}'] or plugin['name'] not in dirs:
             errors.append(f'marketplace.json: {plugin["name"]} should list ./skills/{plugin["name"]}')
 
-    tracked = subprocess.run(['git', 'ls-files', 'private'], cwd=ROOT, capture_output=True, text=True).stdout
+    tracked = subprocess.check_output(['git', 'ls-files', 'private'], cwd=ROOT, text=True)
     if tracked.strip():
         errors.append('private/ has tracked files; it must stay local:\n' + tracked)
 
@@ -110,7 +112,9 @@ def main():
 
     if errors:
         sys.exit('\n'.join(errors))
-    print(f'{len(dirs)} skills consistent')
+    print(f'{len(dirs)} skills consistent', flush=True)
+    subprocess.run([sys.executable, '-m', 'unittest', 'discover', '-s', 'skills/motion-video/scripts/tests'],
+                   cwd=ROOT, check=True)
 
 
 if __name__ == '__main__':

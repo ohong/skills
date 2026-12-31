@@ -6,7 +6,8 @@
 """Narration per beat via Fal Gemini TTS.
 
     uv run scripts/tts.py script.md --out vo/ [--voice Kore] [--style "global note"]
-        [--beats B03,B04] [--model google/gemini-3.8-flash-tts] [--force] [--spend-log spend.jsonl]
+        [--beats B03,B04] [--model google/gemini-3.8-flash-tts] [--force]
+        --execute --spend-log PATH --cap-usd USD
 
 Parses beats like:
     ## B03 · 0:14–0:22 · "title"
@@ -28,6 +29,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fal_run  # noqa: E402
+import spend  # noqa: E402
 
 DEFAULT_MODEL = "google/gemini-3.8-flash-tts"
 HEADER = re.compile(r"^##\s+(B\d+)\s*[·|-]?\s*(.*)$")
@@ -80,7 +82,7 @@ def probe_duration(path: Path) -> float:
 
 
 def main() -> int:
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("script", type=Path)
     p.add_argument("--out", type=Path, default=Path("vo"))
     p.add_argument("--voice", default="Kore")
@@ -88,8 +90,7 @@ def main() -> int:
     p.add_argument("--style", default="", help="global delivery note prepended to every beat's direction")
     p.add_argument("--beats", help="comma-separated beat ids, e.g. B03,B04")
     p.add_argument("--force", action="store_true", help="regenerate beats whose wav exists")
-    p.add_argument("--spend-log", type=Path, default=Path("spend.jsonl"))
-    p.add_argument("--cap-usd", type=float)
+    spend.add_arguments(p)
     args = p.parse_args()
 
     if not args.script.is_file():
@@ -122,7 +123,8 @@ def main() -> int:
                 payload["style_instructions"] = direction
             try:
                 res = fal_run.run(args.model, payload, args.out / ".fal" / beat, label=beat,
-                                  spend_log=args.spend_log, cap_usd=args.cap_usd)
+                                  spend_log=args.spend_log, cap_usd=args.cap_usd,
+                                  est_usd=args.est_usd, execute=args.execute)
                 produced = [f for f in res["files"] if f.lower().endswith(".wav")]
                 if not produced:
                     raise fal_run.FalRunError(f"no wav in result files: {res['files']}")

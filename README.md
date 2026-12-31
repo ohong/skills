@@ -71,7 +71,7 @@ For claude.ai, upload the matching zip from [`bundles/`](bundles/).
 |---|---|---|
 | [name-it](skills/name-it/SKILL.md) | Runs a structured naming process, from exploration to validation | Naming a product, company, or brand |
 | [demo-video](skills/demo-video/SKILL.md) | Builds a narrated MP4 from browser screenshots, text-to-speech, and ffmpeg | You need a quick product walkthrough video |
-| [motion-video](skills/motion-video/SKILL.md) | Directs a film from shot planning through motion, sound, and perceptual review | Making a launch film or animated explainer |
+| [motion-video](skills/motion-video/SKILL.md) | Directs a film through motion, sound, and review with a shared generation budget | Making a launch film or animated explainer |
 | [video-editing](skills/video-editing/SKILL.md) | Cuts real footage for story, rhythm and sound with Python and FFmpeg, using cleared assets | You want a finished edit or need to fix the pacing, transitions or mix in a rough cut |
 | [create-mascot](skills/create-mascot/SKILL.md) | Designs an original mascot and models it as an editable 3D character in headless Blender | A project needs a mascot |
 | [property-walkthrough](skills/property-walkthrough/SKILL.md) | Reconstructs a property in Blender from plans and photos as a first-person walkthrough | You want a virtual tour of a space |
@@ -121,7 +121,7 @@ The check rejects missing names, a mislabeled catalog and names registered in bo
 To add, rename, or remove a skill, change `skills/<name>/`, `catalog.json`, and the table above together. If the skill has a plugin entry or a bundle, update `.claude-plugin/marketplace.json` too, and rebuild bundles with `uv run python scripts/skill-bundles.py --write`. Before committing, run both checks:
 
 ```sh
-python3 scripts/check.py           # frontmatter, catalog, README index, marketplace, links, private/
+python3 scripts/check.py           # frontmatter, catalog, README index, marketplace, links, private/, offline budget tests
 uv run python scripts/skill-bundles.py
 ```
 
