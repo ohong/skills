@@ -24,7 +24,7 @@ Automated checks can't judge the picture, so open the frames and review them aga
 - Is every piece of on-screen text readable at the delivery size and inside the safe area, and do captions collide with anything?
 - Do cuts land on the narration's sense, and does each shot hold long enough to read?
 - Does the transcript diff show the voice mispronouncing, skipping, or adding words? Listen to those beats.
-- If a model that can watch video with sound is available, run `scripts/review_video.py` for an independent opinion on pacing and sound (see [perceptual review](perceptual-review.md)), and verify its claims yourself.
+- If an approved perceptual-review adapter is available, choose it explicitly with `scripts/review_video.py --provider` for an independent opinion on pacing and sound (see [perceptual review](perceptual-review.md)), and verify its claims and perception limits yourself.
 
 ## 3. Verdict
 

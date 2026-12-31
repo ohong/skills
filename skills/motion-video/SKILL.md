@@ -24,7 +24,7 @@ Read each linked reference when you reach its stage, not before.
 3. **Voice** - generate narration per beat with performance direction. Read [voice](references/voice.md). Re-time `shots.json` from the real audio.
 4. **References and keyframes** - build a reference sheet for every recurring character, product, or place, then one keyframe per generated shot. Read [generation](references/generation.md).
 5. **Animatic** - cut keyframes, motion-graphics stills, and clip placeholders against the real narration and a temp bed with `scripts/assemble.py --animatic`. Watch it and fix story and timing here, where changes are cheap. Generate no video until the animatic works.
-6. **Shots** - generate video (Seedance for motion-heavy shots, Veo 3.1 for dialogue and native-audio shots), render motion graphics (read [motion graphics](references/motion-graphics.md)), and pull real footage (read [footage](references/footage.md)).
+6. **Shots** - generate video with an approved available provider (Seedance and Veo 3.1 are examples in [generation](references/generation.md)), render motion graphics (read [motion graphics](references/motion-graphics.md)), and pull real footage (read [footage](references/footage.md)).
 7. **Music and sound** - read [sound and budget](references/sound-and-budget.md).
 8. **Assemble** - build `timeline.otio` and render it with ffmpeg. Read [assembly](references/assembly.md).
 9. **Captions** - word-timed subtitles from the final mix. Read [captions](references/captions.md).
@@ -36,7 +36,7 @@ Skip stages the brief doesn't need (a silent teaser has no voice or captions sta
 
 - **Truth.** Don't fabricate testimonials, metrics, integrations, or product behavior. Generated imagery can illustrate an idea, but it never stands in for a product's real UI. Real footage must be Creative Commons or otherwise cleared, with an entry in `assets.md`.
 - **Consistency.** Every generated image or shot that shows a recurring subject receives that subject's reference sheet. Regenerate a shot that drifts off-model instead of excusing it.
-- **Spending.** Fal and Suno calls cost money. Put an itemized estimate in `brief.md` before the animatic and again before shot generation. Use the approved budget and scope. With no authorized spend, complete the unpaid work and present the estimate before submitting paid jobs. `scripts/fal_run.py` and `scripts/suno.py` log every call to `spend.jsonl`.
+- **Spending.** Paid provider calls cost money. Put an itemized estimate in `brief.md` before the animatic and again before shot generation. Use the approved budget and scope. With no authorized spend, complete the unpaid work and present the estimate before submitting paid jobs. Provider scripts such as `scripts/fal_run.py` and `scripts/suno.py` log their calls to `spend.jsonl`.
 - **ffmpeg does the manipulation.** Trims, scales, reframes, concatenation, mixing, loudness, and caption burn-in go through ffmpeg, directly or through the scripts here.
 - **Delegation.** Scoped work (one scene's motion graphics, the footage search, the sound pass) can go to user-requested subagents with the brief, the shot contract, and file boundaries. You keep the concept, the copy, the shot order, and the final selection, and you inspect everything you use.
 
