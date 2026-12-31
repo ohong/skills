@@ -18,9 +18,11 @@ Inline tags go inside the narration text where they should happen: `<breath>`, `
 
 ## Generate
 
+For approved Fal narration, use the same [ledger and cap](sound-and-budget.md) for every beat.
+
 ```sh
-uv run scripts/tts.py script.md --out vo/ --voice Kore
-uv run scripts/tts.py script.md --out vo/ --beats B03 --force   # redo one beat
+uv run scripts/tts.py script.md --out vo/ --voice Kore --execute --spend-log "$ledger" --cap-usd "$cap"
+uv run scripts/tts.py script.md --out vo/ --beats B03 --force --execute --spend-log "$ledger" --cap-usd "$cap"
 ```
 
 It writes `vo/B03.wav` for each beat and `vo/timing.json` with the real duration of each file. Re-time `shots.json` from `timing.json` before the animatic; the narration sets the pace of the edit, not the other way round.

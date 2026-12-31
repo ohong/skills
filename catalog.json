@@ -70,7 +70,7 @@
     {
       "name": "motion-video",
       "path": "skills/motion-video",
-      "description": "Direct and render art-directed films with moving shots, launch teasers, or animated explainers. Use for shot planning, motion, sound, and perceptual review.",
+      "description": "Direct and render art-directed films with moving shots, launch teasers, or animated explainers. Use for shot planning, motion, sound, and budgeted generation or review.",
       "installation": "symlink"
     },
     {

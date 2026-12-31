@@ -3,7 +3,7 @@
 Read when a beat is marked `source: generate`. Choose an approved available provider; the bundled Fal path is one option, not a requirement. When using Fal, `scripts/fal_run.py` uses `FAL_KEY` to upload local files, wait on the queue, download the results, and log the estimated cost to `spend.jsonl`:
 
 ```sh
-uv run scripts/fal_run.py <endpoint-id> --input job.json --out gen/S08 --label S08 --cap-usd 25
+uv run scripts/fal_run.py <endpoint-id> --input job.json --out gen/S08 --label S08 --execute --spend-log "$ledger" --cap-usd "$cap"
 ```
 
 Any input value that starts with `@` is treated as a local file and uploaded first, so `"image_urls": ["@refs/host-sheet.png"]` works. Check an endpoint's exact inputs at `https://fal.ai/api/openapi/queue/openapi.json?endpoint_id=<endpoint-id>` before the first call, since models change their schemas. Prices are in [prices.json](prices.json); confirm them on the model page before a large batch.

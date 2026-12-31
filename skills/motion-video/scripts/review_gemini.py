@@ -332,7 +332,7 @@ def execute(args, plan, payload, count_payload):
 
 
 def parser():
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     p.add_argument('videos', nargs='+', type=Path)
     p.add_argument('--prompt-file', type=Path)
     p.add_argument('--fps', type=float, default=4)

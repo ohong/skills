@@ -202,7 +202,7 @@ def failure_result(plan, output, message):
 
 
 def parser():
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     p.add_argument('videos', nargs='*', type=Path)
     p.add_argument('--list', action='store_true', help='List trusted local adapter names without executing them')
     p.add_argument('--provider', help='Explicit adapter name from --list; never auto-selected')

@@ -82,7 +82,7 @@ def main() -> int:
     print(f"{'item'.ljust(width)}  status   detail")
     for name, status, detail in rows:
         print(f"{name.ljust(width)}  {status.ljust(7)}  {detail}")
-    print("\nOptional review adapters: inspected local scripts in scripts/review_providers/; list them with scripts/review_video.py --list (not auto-selected or validated).")
+    print("\nList optional review adapters with python3 scripts/review_video.py --list. Preflight does not inspect or run them.")
     if fallbacks:
         print("\nFallbacks for missing items:")
         for name, fallback in fallbacks:
